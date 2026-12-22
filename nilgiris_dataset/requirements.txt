@@ -1,0 +1,4 @@
+numpy>=1.24
+Pillow>=10
+scipy>=1.10
+# System commands: GDAL ogr2ogr for boundary reprojection, FFmpeg + ffprobe for full audio decode.

@@ -1,0 +1,4 @@
+record_id,source,reason,action
+GBIF-5133632150-0,R03,exact duplicate of GBIF-5133632149-0,exclude subsequent copy; raw preserved
+GBIF-6131573765-0,R03,unreadable or decoder review: image file is truncated (53 bytes not processed),exclude provisional split; raw preserved
+GBIF-4863538985-0,R03,unreadable or decoder review: image file is truncated (107 bytes not processed),exclude provisional split; raw preserved

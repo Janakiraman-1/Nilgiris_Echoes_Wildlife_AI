@@ -1,0 +1,425 @@
+source_id,original_scientific_name,canonical_species,accepted_scientific_name,observed_synonym,taxon_key,rank,status,reference_url
+R01,Acrocarpus fraxinifolius,Acrocarpus fraxinifolius,Acrocarpus fraxinifolius Wight & Arn.,,7491932,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7491932
+R01,Acronychia pedunculata,Acronychia pedunculata,Acronychia pedunculata (L.) Miq.,,3836457,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3836457
+R01,Actinodaphne lawsonii,Actinodaphne lawsonii,Actinodaphne lawsonii Gamble,,4177476,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4177476
+R01,Allophyllus,,"Allophyllus Gled., 1764",,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Antidesma montanum,Antidesma montanum,Antidesma montanum Blume,,3076595,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3076595
+R01,Artocarpus heterophyllus,Artocarpus heterophyllus,Artocarpus heterophyllus Lam.,,2984565,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2984565
+R01,Atalantia wightii,Atalantia wightii,Atalantia wightii Yu.Tanaka,,5593696,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5593696
+R01,Bischofia javanica,Bischofia javanica,Bischofia javanica Blume,,5383085,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5383085
+R01,Buchanania cochinchinensis,Buchanania cochinchinensis,Buchanania cochinchinensis (Lour.) Almeida,,5544043,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5544043
+R01,Calamus,,Calamus L.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Caryota urens,Caryota urens,Caryota urens L.,,2738914,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2738914
+R01,Casearia rubescens,Casearia rubescens,Casearia rubescens Dalzell,,7640853,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7640853
+R01,Elaeodendron paniculatum,Elaeodendron paniculatum,Elaeodendron paniculatum Wight & Arn.,,3791326,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3791326
+R01,Celtis tetrandra,Celtis tetrandra,Celtis tetrandra Roxb.,,7366997,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7366997
+R01,Celtis timorensis,Celtis timorensis,Celtis timorensis Span.,,4160107,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4160107
+R01,Chionanthus ramiflorus,Chionanthus ramiflorus,Chionanthus ramiflorus Roxb.,,7326156,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7326156
+R01,Cinnamomum,,Cinnamomum Schaeff.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Clausena indica,Clausena indica,Clausena indica (Dalzell) Oliv.,,3836864,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3836864
+R01,Clerodendrum infortunatum,Clerodendrum infortunatum,Clerodendrum infortunatum L.,,3892486,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3892486
+R01,Cryptocarya beddomei,Cryptocarya beddomei,Cryptocarya beddomei Gamble,,4178342,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4178342
+R01,Daphniphyllum nilgherrense,Daphniphyllum nilgherrense,"Daphniphyllum nilgherrense K.Rosenth., 1919",,4262035,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4262035
+R01,Elaeocarpus munroii,Elaeocarpus munroii,Elaeocarpus munroii (Wight) Mast.,,4032258,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4032258
+R01,Erythroxylum obtusifolium,Erythroxylum obtusifolium,Erythroxylum obtusifolium (Wight) Hook.fil.,,3693999,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3693999
+R01,Euonymus crenulatus,Euonymus crenulatus,Euonymus crenulatus Wall.,,3793575,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3793575
+R01,Eurya japonica,Eurya japonica,Eurya japonica Thunb.,,7152601,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7152601
+R01,Eurya nitida,Eurya nitida,Eurya nitida Korth.,,7152542,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7152542
+R01,Excoecaria oppositifolia,Excoecaria oppositifolia,Excoecaria oppositifolia Griff.,,3071675,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3071675
+R01,Ficus nervosa,Ficus nervosa,Ficus nervosa B.Heyne ex Roth,,7262544,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7262544
+R01,Ficus virens,Ficus virens,Ficus virens Aiton,,9512597,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/9512597
+R01,Ficus racemosa,Ficus racemosa,Ficus racemosa L.,,5361904,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5361904
+R01,Ficus callosa,Ficus callosa,Ficus callosa Willd.,,5571016,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5571016
+R01,Garcinia gummi-gutta,Garcinia gummi-gutta,Garcinia gummi-gutta (L.) N.Robson,,7330311,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7330311
+R01,Glochidion candolleanum,Glochidion candolleanum,Glochidion candolleanum (Wight & Arn.) Chakrab. & M.Gangop.,,3080423,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3080423
+R01,Glochidion heyneanum,Glochidion heyneanum,Glochidion heyneanum (Wight & Arn.) Wight,,3080544,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3080544
+R01,Gnidia glauca,Gnidia glauca,Gnidia glauca (Fresen.) Gilg,,5523137,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5523137
+R01,Gomphandra coriacea,Gomphandra coriacea,Gomphandra coriacea Wight,,3596893,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3596893
+R01,Heynea trijuga,Heynea trijuga,Heynea trijuga Roxb.,,3852273,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3852273
+R01,Hydnocarpus alpinus,Hydnocarpus alpinus,Hydnocarpus alpinus Wight,,4930795,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4930795
+R01,Ixora notoniana,Ixora notoniana,Ixora notoniana Wall. ex G.Don,,2905952,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2905952
+R01,Ligustrum robustum,Ligustrum robustum,Ligustrum robustum (Roxb.) Blume,,6432960,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/6432960
+R01,Litsea floribunda,Litsea floribunda,Litsea floribunda (Blume) Gamble,,4176629,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4176629
+R01,Litsea stocksii,Litsea stocksii,Litsea stocksii (Meisn.) Hook.fil.,,4180423,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4180423
+R01,Litsea wightiana,Litsea wightiana,Litsea wightiana (Nees) Benth. & Hook.fil.,,4179519,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4179519
+R01,Macaranga peltata,Macaranga peltata,Macaranga peltata (Roxb.) Müll.Arg.,,3074300,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3074300
+R01,Maesa indica,Maesa indica,Maesa indica (Roxb.) A.DC.,,7736989,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7736989
+R01,Mallotus philippensis,Mallotus philippensis,Mallotus philippensis (Lam.) Müll.Arg.,,5378605,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5378605
+R01,Melicope lunu-ankenda,Melicope lunu-ankenda,Melicope lunu-ankenda (Gaertn.) T.G.Hartley,,3832621,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3832621
+R01,Meliosma pinnata,Meliosma pinnata,Meliosma pinnata (Roxb.) Maxim.,,7269655,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7269655
+R01,Meliosma simplicifolia,Meliosma simplicifolia,Meliosma simplicifolia (Roxb.) Walp.,,7269667,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7269667
+R01,Memecylon sessile,Memecylon sessile,Memecylon sessile Benth. ex Wight & Arn.,,3864028,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3864028
+R01,Memecylon lushingtonii,Memecylon lushingtonii,Memecylon lushingtonii Gamble,,3865641,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3865641
+R01,Mesua ferrea,Mesua ferrea,Mesua ferrea L.,,7330039,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7330039
+R01,Murraya paniculata,Murraya paniculata,Murraya paniculata (L.) Jacq.,,8190743,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/8190743
+R01,Neolitsea cassia,Neolitsea cassia,Neolitsea cassia (L.) Kosterm.,,4180148,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4180148
+R01,Neolitsea foliosa,Neolitsea foliosa,Neolitsea foliosa (Nees) Gamble,,4179928,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4179928
+R01,Nothapodytes nimmoniana,Nothapodytes nimmoniana,Nothapodytes nimmoniana (J.Graham) Mabb.,,3596916,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3596916
+R01,Nothopegia colebrookeana,Nothopegia colebrookeana,Nothopegia colebrookeana (Wight) Blume,,10675542,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/10675542
+R01,Ochna obtusata,Ochna obtusata,Ochna obtusata DC.,,7326708,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7326708
+R01,Olea glandulifera,Olea glandulifera,"Olea glandulifera Wallich, 1837",,8532996,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/8532996
+R01,Olea paniculata,Olea paniculata,Olea paniculata R.Br.,,7506783,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7506783
+R01,Machilus glaucescens,Machilus glaucescens,Machilus glaucescens (Nees) Wight,,7674380,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7674380
+R01,Phoebe wightii,Phoebe wightii,Phoebe wightii Meisn.,,5685890,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5685890
+R01,Phoenix loureiroi,Phoenix loureiroi,Phoenix loureiroi Kunth,,5293119,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5293119
+R01,Photinia integrifolia,Photinia integrifolia,Photinia integrifolia Lindl.,,5363967,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5363967
+R01,Pittosporum densiflorum,Pittosporum densiflorum,Pittosporum densiflorum Putt.,,4161934,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4161934
+R01,Prunus ceylanica,Prunus ceylanica,Prunus ceylanica (Wight) Miq.,,3023388,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3023388
+R01,Myrsine wightiana,Myrsine wightiana,Myrsine wightiana Wall. ex A.DC.,,8108588,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/8108588
+R01,Rhododendron arboreum,Rhododendron arboreum,Rhododendron arboreum Sm.,,7328114,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7328114
+R01,Heptapleurum capitatum,Heptapleurum capitatum,Heptapleurum capitatum (Wight & Arn.) Seem.,,3038897,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3038897
+R01,Heptapleurum racemosum,Heptapleurum racemosum,Heptapleurum racemosum (Wight) Bedd.,,3038158,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3038158
+R01,Scolopia crenata,Scolopia crenata,Scolopia crenata (Wight & Arn.) Clos,,7274178,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7274178
+R01,Sterculia guttata,Sterculia guttata,Sterculia guttata Roxb.,,5546691,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5546691
+R01,Symplocos cochinchinensis,Symplocos cochinchinensis,Symplocos cochinchinensis (Lour.) S.Moore,,7318817,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7318817
+R01,Syzygium cumini,Syzygium cumini,Syzygium cumini (L.) Skeels,,3183840,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3183840
+R01,Syzygium densiflorum,Syzygium densiflorum,Syzygium densiflorum Wall. ex Wight & Arn.,,3182461,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3182461
+R01,Syzygium tamilnadense,Syzygium tamilnadense,Syzygium tamilnadense Rathakr. & Chithra,,10984396,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/10984396
+R01,Ternstroemia gymnanthera,Ternstroemia gymnanthera,Ternstroemia gymnanthera (Wight & Arn.) Sprague,,3591610,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3591610
+R01,Toona ciliata,Toona ciliata,Toona ciliata M.Roem.,,3190472,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3190472
+R01,Trema orientale,Trema orientale,Trema orientale (L.) Blume,,2984508,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2984508
+R01,Turpinia cochinchinensis,Turpinia cochinchinensis,Turpinia cochinchinensis (Lour.) Merr.,,5550210,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5550210
+R01,Vaccinium symplocifolium,Vaccinium symplocifolium,Vaccinium symplocifolium (Wall. ex G.Don) Alston,,4167579,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4167579
+R01,Vaccinium neilgherrense,Vaccinium neilgherrense,Vaccinium neilgherrense Wight,,4170208,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4170208
+R01,Strobocalyx arborea,Strobocalyx arborea,Strobocalyx arborea (Buch.-Ham.) Sch.Bip.,,3125210,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3125210
+R01,Viburnum punctatum,Viburnum punctatum,Viburnum punctatum Buch.-Ham. ex D.Don,,7272613,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7272613
+R01,Viburnum cylindricum,Viburnum cylindricum,Viburnum cylindricum Buch.-Ham. ex D.Don,,3856469,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3856469
+R01,Aganosma heynei,Aganosma heynei,Aganosma heynei (Spreng.) I.M.Turner,,8281471,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/8281471
+R01,Asparagus,,Asparagus Tourn. ex L.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Biancaea decapetala,Biancaea decapetala,Biancaea decapetala (Roth) O.Deg.,,3974372,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3974372
+R01,Carissa inermis,Carissa inermis,Carissa inermis Vahl,,5536425,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5536425
+R01,Celastrus paniculatus,Celastrus paniculatus,Celastrus paniculatus Willd.,,7265565,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7265565
+R01,Cissampelopsis,,Cissampelopsis (DC.) Miq.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Dalbergia,,Dalbergia L.f.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Decalepis nervosa,Decalepis nervosa,Decalepis nervosa (Wight & Arn.) Venter,,7702594,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7702594
+R01,Derris brevipes,Derris brevipes,Derris brevipes (Benth.) Baker,,5350326,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5350326
+R01,Elaeagnus conferta,Elaeagnus conferta,Elaeagnus conferta Roxb.,,7293128,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7293128
+R01,Embelia ribes,Embelia ribes,Embelia ribes Burm.fil.,,7330952,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7330952
+R01,Embelia viridiflora,Embelia viridiflora,Embelia viridiflora (A.DC.) Scheff.,,3719543,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3719543
+R01,Gnetum edule,Gnetum edule,Gnetum edule (Willd.) Blume,,9717715,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/9717715
+R01,Gymnema,,Gymnema R.Br.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Gymnosporia,,Gymnosporia (Wight & Arn.) Hook.f.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Hiptage benghalensis,Hiptage benghalensis,Hiptage benghalensis (L.) Kurz,,3191302,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3191302
+R01,Jasminum coarctatum,Jasminum coarctatum,Jasminum coarctatum Roxb.,,7325895,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7325895
+R01,Jasminum rigidum,Jasminum rigidum,Jasminum rigidum Thwaites,,8290136,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/8290136
+R01,Piper hymenophyllum,Piper hymenophyllum,Piper hymenophyllum Miq.,,7667840,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7667840
+R01,Piper peepuloides,Piper peepuloides,Piper peepuloides Roxb.,,4185920,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4185920
+R01,Piper longum,Piper longum,Piper longum L.,,3086338,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3086338
+R01,Rhamnus wightii,Rhamnus wightii,Rhamnus wightii Wight & Arn.,,3877053,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3877053
+R01,Rubia cordifolia,Rubia cordifolia,Rubia cordifolia L.,,2892192,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2892192
+R01,Scutia myrtina,Scutia myrtina,Scutia myrtina (Burm.fil.) Kurz,,8317476,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/8317476
+R01,Smilax,,Smilax L.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Smilax aspera,Smilax aspera,Smilax aspera L.,,5295044,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5295044
+R01,Stephania,,Stephania Lour.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Tetrastigma,,Tetrastigma (Miq.) Planch.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Zanthoxylum asiaticum,Zanthoxylum asiaticum,"Zanthoxylum asiaticum (L.) Appelhans, Groppo & J.Wen",,10789822,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/10789822
+R01,Stephanotis volubilis,Stephanotis volubilis,"Stephanotis volubilis (L.fil.) S.Reuss, Liede & Meve",,12202584,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/12202584
+R01,Zanthoxylum tetraspermum,Zanthoxylum tetraspermum,Zanthoxylum tetraspermum Wight & Arn.,,3833741,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3833741
+R01,Ziziphus rugosa,Ziziphus rugosa,Ziziphus rugosa Lam.,,7273665,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7273665
+R01,Dodonaea viscosa,Dodonaea viscosa,Dodonaea viscosa (L.) Jacq.,,5421144,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5421144
+R01,Lasianthus parvifolius,Lasianthus parvifolius,Lasianthus parvifolius Wight,,5337049,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5337049
+R01,Psychotria bisulcata,Psychotria bisulcata,Psychotria bisulcata Wight & Arn.,,2921663,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2921663
+R01,Psychotria elongata,Psychotria elongata,Psychotria elongata Benth. ex Oerst.,,7481417,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7481417
+R01,Rhodomyrtus tomentosa,Rhodomyrtus tomentosa,Rhodomyrtus tomentosa (Aiton) Hassk.,,3179997,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3179997
+R01,Wendlandia,,Wendlandia Bartl. ex DC.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Tarenna asiatica,Tarenna asiatica,Tarenna asiatica (L.) Kuntze ex K.Schum.,,2896287,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2896287
+R01,Debregeasia longifolia,Debregeasia longifolia,Debregeasia longifolia (Burm.fil.) Wedd.,,4099305,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4099305
+R01,Chassalia curviflora,Chassalia curviflora,Chassalia curviflora (Wall.) Thwaites,,2912772,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2912772
+R01,Hypericum mysurense,Hypericum mysurense,Hypericum mysurense B.Heyne ex Wight & Arn.,,3714214,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3714214
+R01,Meistera acuminata,Meistera acuminata,Meistera acuminata (Thwaites) Škorničk. & M.F.Newman,,10948519,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/10948519
+R01,Annona,,Annona L.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Anoectochilus elatus,Anoectochilus elatus,Anoectochilus elatus Lindl.,,5308603,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5308603
+R01,Arisaema,,Arisaema Mart.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Breynia vitis-idaea,Breynia vitis-idaea,Breynia vitis-idaea (Burm.f.) C.E.C.Fisch.,,5382985,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5382985
+R01,Dendrophthoe falcata,Dendrophthoe falcata,Dendrophthoe falcata (L.fil.) Blume,,7595217,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7595217
+R01,Desmodium,,Desmodium Desv.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Elatostema,,Elatostema J.R.Forst. & G.Forst.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Macrosolen pseudopsilantha,Macrosolen pseudopsilantha,Macrosolen pseudopsilantha (Rajasek.) Kottaim.,,10939809,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/10939809
+R01,Euphorbia,,Euphorbia L.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Isodon,,Isodon (Schrad. ex Benth.) Spach,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Ophiorrhiza,,Ophiorrhiza L.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Osbeckia,,Osbeckia L.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Persicaria chinensis,Persicaria chinensis,Persicaria chinensis (L.) H.Gross,,4036385,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4036385
+R01,Scutellaria,,Scutellaria L.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Cyperaceae,,Cyperaceae,,,FAMILY,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Clausena anisata,Clausena anisata,Clausena anisata (Willd.) Hook.fil.,,11016483,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/11016483
+R01,Diospyros melanoxylon,Diospyros melanoxylon,Diospyros melanoxylon Roxb.,,7715874,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7715874
+R01,Memecylon,,Memecylon L.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Ixora pavetta,Ixora pavetta,Ixora pavetta Andrews,,2905713,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2905713
+R01,Psydrax dicoccos,Psydrax dicoccos,Psydrax dicoccos Gaertn.,,2893147,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2893147
+R01,Terminalia chebula,Terminalia chebula,Terminalia chebula Retz.,,3189388,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3189388
+R01,Ziziphus xylopyrus,Ziziphus xylopyrus,Ziziphus xylopyrus (Retz.) Willd.,,7524561,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7524561
+R01,Tectona grandis,Tectona grandis,Tectona grandis L.f.,,2925649,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2925649
+R01,Terminalia anogeissiana,Terminalia anogeissiana,Terminalia anogeissiana Gere & Boatwr.,,9256805,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/9256805
+R01,Walsura trifoliata,Walsura trifoliata,Walsura trifoliata (A.Juss.) Harms,,3851290,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3851290
+R01,Sapindus emarginatus,Sapindus emarginatus,Sapindus emarginatus Vahl,,8086757,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/8086757
+R01,Grewia tiliifolia,Grewia tiliifolia,Grewia tiliifolia Vahl,,4259991,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4259991
+R01,Cassia fistula,Cassia fistula,Cassia fistula L.,,5357108,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5357108
+R01,Santalum album,Santalum album,Santalum album L.,,2889785,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2889785
+R01,Litsea ligustrina,Litsea ligustrina,Litsea ligustrina (Nees) Fern.-Vill.,,8331160,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/8331160
+R01,Buchanania axillaris,Buchanania axillaris,Buchanania axillaris (Desr.) Ramamoorthy,,5544049,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5544049
+R01,Miliusa montana,Miliusa montana,Miliusa montana Gardner ex Hook.f. & Thomson,,3156569,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3156569
+R01,Cipadessa baccifera,Cipadessa baccifera,Cipadessa baccifera (Roxb. ex Roth) Miq.,,3851819,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3851819
+R01,Madhuca longifolia,Madhuca longifolia,Madhuca longifolia (J.Koenig ex L.) J.F.Macbr.,,2883346,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2883346
+R01,Bauhinia racemosa,Bauhinia racemosa,Bauhinia racemosa Lam.,,2953160,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2953160
+R01,Phyllanthus emblica,Phyllanthus emblica,Phyllanthus emblica L.,,5381660,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5381660
+R01,Ficus benghalensis,Ficus benghalensis,Ficus benghalensis L.,,5361919,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5361919
+R01,Bridelia retusa,Bridelia retusa,Bridelia retusa (L.) A.Juss.,,3076196,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3076196
+R01,Ficus amplissima,Ficus amplissima,Ficus amplissima Sm.,,5572290,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5572290
+R01,Flueggea virosa,Flueggea virosa,Flueggea virosa (Roxb. ex Willd.) Royle,,5382823,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5382823
+R01,Stereospermum colais,Stereospermum colais,Stereospermum colais (Buch.-Ham. ex Dillwyn) Mabb.,,7298473,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7298473
+R01,Pterocarpus marsupium,Pterocarpus marsupium,Pterocarpus marsupium Roxb.,,5349309,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5349309
+R01,Ziziphus mauritiana,Ziziphus mauritiana,Ziziphus mauritiana Lam.,,3039424,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3039424
+R01,Deccania pubescens,Deccania pubescens,Deccania pubescens (Roth) Tirveng.,,5335487,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5335487
+R01,Chloroxylon swietenia,Chloroxylon swietenia,Chloroxylon swietenia (Roxb.) DC.,,5593556,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5593556
+R01,Givotia moluccana,Givotia moluccana,Givotia moluccana (L.) Sreem.,,3071134,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3071134
+R01,Dalbergia lanceolaria,Dalbergia lanceolaria,Dalbergia lanceolaria L.f.,,2940397,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2940397
+R01,Manilkara roxburghiana,Manilkara roxburghiana,Manilkara roxburghiana (Wight) Dubard,,2885068,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2885068
+R01,Premna tomentosa,Premna tomentosa,Premna tomentosa Willd.,,7657266,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7657266
+R01,Phyllanthus polyphyllus,Phyllanthus polyphyllus,"Phyllanthus polyphyllus B.Heyne ex Wall., 1847",,7706918,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7706918
+R01,Albizia odoratissima,Albizia odoratissima,Albizia odoratissima (L.f.) Benth.,,2973031,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2973031
+R01,Melia dubia,Melia dubia,"Melia dubia Hiern, 1875",,7738086,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7738086
+R01,Mimusops elengi,Mimusops elengi,Mimusops elengi L.,,2883768,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2883768
+R01,Ficus microcarpa,Ficus microcarpa,Ficus microcarpa L.fil.,,7467639,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7467639
+R01,Commiphora caudata,Commiphora caudata,Commiphora caudata (Wight & Arn.) Engl.,,7286848,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7286848
+R01,Vitex altissima,Vitex altissima,Vitex altissima L.f.,,7409354,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7409354
+R01,Heptapleurum stellatum,Heptapleurum stellatum,Heptapleurum stellatum Gaertn.,,3038196,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3038196
+R01,Nothopegia,,Nothopegia Blume,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Senegalia caesia,Senegalia caesia,"Senegalia caesia (L.) Maslin, Seigler & Ebinger",,7997923,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7997923
+R01,Secamone emetica,Secamone emetica,Secamone emetica (Retz.) Schult.,,3579015,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3579015
+R01,Lannea coromandelica,Lannea coromandelica,Lannea coromandelica (Houtt.) Merr.,,3661151,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3661151
+R01,Ficus dalhousiae,Ficus dalhousiae,Ficus dalhousiae (Miq.) Miq.,,5572730,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5572730
+R01,Carissa carandas,Carissa carandas,Carissa carandas L.,,5414419,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5414419
+R01,Diospyros ferrea,Diospyros ferrea,Diospyros ferrea (Willd.) Bakh.,,3032960,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3032960
+R01,Celtis philippensis,Celtis philippensis,Celtis philippensis Blanco,,7303643,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7303643
+R01,Albizia lebbeck,Albizia lebbeck,Albizia lebbeck (L.) Benth.,,2973215,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2973215
+R01,Strobilanthes,,Strobilanthes Blume,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Tamarindus indica,Tamarindus indica,Tamarindus indica L.,,2975768,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2975768
+R01,Atalantia monophylla,Atalantia monophylla,Atalantia monophylla (Roxb.) A.DC.,,8708284,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/8708284
+R01,Capparis grandiflora,Capparis grandiflora,Capparis grandiflora Hook.fil. & Thomson,,8212690,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/8212690
+R01,Pleurostylia opposita,Pleurostylia opposita,Pleurostylia opposita (Wall.) Alston,,3792354,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3792354
+R01,Pterolobium hexapetalum,Pterolobium hexapetalum,Pterolobium hexapetalum (Roth) Santapau & Wagh,,5357454,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5357454
+R01,Euphorbia antiquorum,Euphorbia antiquorum,Euphorbia antiquorum L.,,3069535,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3069535
+R01,Ventilago,,Ventilago Gaertn.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Grewia orbiculata,Grewia orbiculata,Grewia orbiculata Rottler,,4261287,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4261287
+R01,Ailanthus excelsa,Ailanthus excelsa,Ailanthus excelsa Roxb.,,3709036,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3709036
+R01,Pachygone ovata,Pachygone ovata,Pachygone ovata (Poir.) Hook.fil. & Thomson,,7268715,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7268715
+R01,Strychnos potatorum,Strychnos potatorum,Strychnos potatorum L.fil.,,7725922,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7725922
+R01,Phoenix sylvestris,Phoenix sylvestris,Phoenix sylvestris (L.) Roxb.,,5293177,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5293177
+R01,Elaeodendron glaucum,Elaeodendron glaucum,Elaeodendron glaucum (Rottb.) Pers.,,3791886,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3791886
+R01,Azadirachta indica,Azadirachta indica,Azadirachta indica A.Juss.,,3190474,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3190474
+R01,Murraya koenigii,Murraya koenigii,Murraya koenigii (L.) Spreng.,,5421333,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5421333
+R01,Drypetes sepiaria,Drypetes sepiaria,Drypetes sepiaria (Wight & Arn.) Pax & K.Hoffm.,,3075936,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3075936
+R01,Taxotrophis taxoides,Taxotrophis taxoides,Taxotrophis taxoides (B.Heyne ex Roth) Chew ex E.M.Gardner,,11138557,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/11138557
+R01,Ehretia microphylla,Ehretia microphylla,Ehretia microphylla Lam.,,4066311,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4066311
+R01,Wrightia tinctoria,Wrightia tinctoria,Wrightia tinctoria R.Br.,,5536686,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5536686
+R01,Pleiospermium alatum,Pleiospermium alatum,Pleiospermium alatum (Wight & Arn.) Swingle,,3836714,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3836714
+R01,Cissus quadrangularis,Cissus quadrangularis,Cissus quadrangularis L.,,7130673,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7130673
+R01,Morinda citrifolia,Morinda citrifolia,Morinda citrifolia L.,,5339879,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5339879
+R01,Hardwickia binata,Hardwickia binata,Hardwickia binata Roxb.,,5350021,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5350021
+R01,Alphonsea lutea,Alphonsea lutea,Alphonsea lutea (Roxb.) Hook.f. & Thomson,,3154160,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3154160
+R01,Gymnosporia senegalensis,Gymnosporia senegalensis,Gymnosporia senegalensis (Lam.) Loes.,,3793847,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3793847
+R01,Catunaregam spinosa,Catunaregam spinosa,Catunaregam spinosa (Thunb.) Tirveng.,,2910886,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2910886
+R01,Vachellia leucophloea,Vachellia leucophloea,"Vachellia leucophloea (Roxb.) Maslin, Seigler & Ebinger",,7769517,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7769517
+R01,Sapindus trifoliatus,Sapindus trifoliatus,Sapindus trifoliatus L.,,5421131,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5421131
+R01,Senna auriculata,Senna auriculata,Senna auriculata (L.) Roxb.,,2956966,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2956966
+R01,Ficus mollis,Ficus mollis,Ficus mollis Vahl,,5571047,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5571047
+R01,Adina cordifolia,Adina cordifolia,Adina cordifolia (Roxb.) Brandis,,8417744,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/8417744
+R01,Holoptelea integrifolia,Holoptelea integrifolia,Holoptelea integrifolia (Roxb.) Planch.,,4160169,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4160169
+R01,Gyrocarpus americanus,Gyrocarpus americanus,Gyrocarpus americanus Jacq.,,7326414,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7326414
+R01,Hugonia serrata,Hugonia serrata,Hugonia serrata Lam.,,5658050,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5658050
+R01,Benkara malabarica,Benkara malabarica,Benkara malabarica (Lam.) Tirveng.,,2911174,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2911174
+R01,Pongamia pinnata,Pongamia pinnata,Pongamia pinnata (L.) Pierre,,2965911,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2965911
+R01,Alantsilodendron pilosum,Alantsilodendron pilosum,Alantsilodendron pilosum Villiers,,2976295,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2976295
+R01,Terminalia arjuna,Terminalia arjuna,Terminalia arjuna (Roxb.) Wight & Arn.,,3699548,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3699548
+R01,Glycosmis pentaphylla,Glycosmis pentaphylla,Glycosmis pentaphylla (Retz.) Corrêa,,8241662,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/8241662
+R01,Jasminum auriculatum,Jasminum auriculatum,Jasminum auriculatum Vahl,,3682675,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3682675
+R01,Helicteres isora,Helicteres isora,Helicteres isora L.,,5546922,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5546922
+R01,Ficus religiosa,Ficus religiosa,Ficus religiosa L.,,5361935,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5361935
+R01,Eriolaena,,Eriolaena DC.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Gmelina arborea,Gmelina arborea,Gmelina arborea Roxb. ex Sm.,,8247889,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/8247889
+R01,Dioscorea,,Dioscorea Plum. ex L.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Ficus superba,Ficus superba,Ficus superba (Miq.) Miq.,,6358498,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/6358498
+R01,Alseodaphne semecarpifolia,Alseodaphne semecarpifolia,Alseodaphne semecarpifolia Nees,,7657387,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7657387
+R01,Alstonia venenata,Alstonia venenata,Alstonia venenata R.Br.,,5535596,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5535596
+R01,Aristolochia indica,Aristolochia indica,Aristolochia indica L.,,7313567,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7313567
+R01,Asparagus racemosus,Asparagus racemosus,Asparagus racemosus Willd.,,2768632,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2768632
+R01,Begonia,,Begonia L.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Chukrasia tabularis,Chukrasia tabularis,Chukrasia tabularis A.Juss.,,4934732,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4934732
+R01,Coleus barbatus,Coleus barbatus,Coleus barbatus (Andrews) Benth. ex G.Don,,8030165,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/8030165
+R01,Cordia,,Cordia L.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Dalbergia latifolia,Dalbergia latifolia,Dalbergia latifolia Roxb.,,2968662,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2968662
+R01,Dimocarpus longan,Dimocarpus longan,Dimocarpus longan Lour.,,3190008,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3190008
+R01,Diospyros montana,Diospyros montana,Diospyros montana Roxb.,,4070768,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4070768
+R01,Diospyros neilgerrensis,Diospyros neilgerrensis,Diospyros neilgerrensis (Wight) Kosterm.,,4070494,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4070494
+R01,Diospyros ovalifolia,Diospyros ovalifolia,Diospyros ovalifolia Wight,,4069856,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4069856
+R01,Erythroxylum monogynum,Erythroxylum monogynum,Erythroxylum monogynum Roxb.,,3694251,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3694251
+R01,Ficus arnottiana,Ficus arnottiana,Ficus arnottiana (Miq.) Miq.,,5571944,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5571944
+R01,Ficus tsjakela,Ficus tsjakela,Ficus tsjakela Burm.fil.,,5572063,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5572063
+R01,Grewia serrulata,Grewia serrulata,Grewia serrulata DC.,,4260276,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4260276
+R01,Grewia abutilifolia,Grewia abutilifolia,Grewia abutilifolia W.Vent ex Juss.,,4260812,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4260812
+R01,Hemidesmus indicus,Hemidesmus indicus,Hemidesmus indicus (L.) R.Br.,,8125676,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/8125676
+R01,Jasminum,,Jasminum L.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Mallotus resinosus,Mallotus resinosus,Mallotus resinosus (Blanco) Merr.,,5378500,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5378500
+R01,Mangifera indica,Mangifera indica,Mangifera indica L.,,3190638,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3190638
+R01,Memecylon umbellatum,Memecylon umbellatum,Memecylon umbellatum Burm.fil.,,3863519,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3863519
+R01,Miliusa tomentosa,Miliusa tomentosa,Miliusa tomentosa (Roxb.) J.Sinclair,,3156624,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3156624
+R01,Mitragyna parvifolia,Mitragyna parvifolia,Mitragyna parvifolia (Roxb.) Korth.,,2900484,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2900484
+R01,Mucuna pruriens,Mucuna pruriens,Mucuna pruriens (L.) DC.,,2951499,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2951499
+R01,Nothopegia castaneifolia,Nothopegia castaneifolia,Nothopegia castaneifolia (Roth) Ding Hou,,3660517,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3660517
+R01,Tetrapilus dioicus,Tetrapilus dioicus,Tetrapilus dioicus (Roxb.) L.A.S.Johnson,,3683091,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3683091
+R01,Plumbago zeylanica,Plumbago zeylanica,Plumbago zeylanica L.,,3082282,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3082282
+R01,Schleichera oleosa,Schleichera oleosa,Schleichera oleosa (Lour.) Oken,,3189945,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3189945
+R01,Semecarpus anacardium,Semecarpus anacardium,Semecarpus anacardium L.fil.,,7360607,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7360607
+R01,Spondias pinnata,Spondias pinnata,Spondias pinnata (L.fil.) Kurz,,3661030,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3661030
+R01,Terminalia bellirica,Terminalia bellirica,Terminalia bellirica (Gaertn.) Roxb.,,3189390,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3189390
+R01,Terminalia paniculata,Terminalia paniculata,Terminalia paniculata B.Heyne ex Roth,,3698963,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3698963
+R01,Utricularia graminifolia,Utricularia graminifolia,Utricularia graminifolia Vahl,,7447672,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7447672
+R01,Uvaria concava,Uvaria concava,Uvaria concava Teijsm. & Binn.,,3154255,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3154255
+R01,Xantolis tomentosa,Xantolis tomentosa,Xantolis tomentosa (Roxb.) Raf.,,2883960,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2883960
+R01,Ziziphus oenopolia,Ziziphus oenopolia,Ziziphus oenopolia (L.) Mill.,,3875331,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3875331
+R01,Ilex denticulata,Ilex denticulata,Ilex denticulata Wall.,,5534727,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5534727
+R01,Syzygium calophyllifolium,Syzygium calophyllifolium,Syzygium calophyllifolium (Wight) Walp.,,3182433,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3182433
+R01,Elaeocarpus recurvatus,Elaeocarpus recurvatus,Elaeocarpus recurvatus Corner,,4031108,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4031108
+R01,Elaeocarpus variabilis,Elaeocarpus variabilis,Elaeocarpus variabilis Zmarzty,,4031171,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4031171
+R01,Isonandra perrottetiana,Isonandra perrottetiana,Isonandra perrottetiana A.DC.,,2888190,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2888190
+R01,Lonicera,,Lonicera L.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Polyspora obtusa,Polyspora obtusa,Polyspora obtusa (Wall. ex Wight & Arn.) Niissalo & L.M.Choo,,11134308,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/11134308
+R01,Cryptocarya lawsonii,Cryptocarya lawsonii,Cryptocarya lawsonii Gamble,,4175936,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4175936
+R01,Daphniphyllum,,Daphniphyllum Blume,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Micrococca wightii,Micrococca wightii,Micrococca wightii (Hook.f.) Prain,,3072541,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3072541
+R01,Ficus amplocarpa,Ficus amplocarpa,Ficus amplocarpa Govind. & Masil.,,5572285,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5572285
+R01,Magnolia nilagirica,Magnolia nilagirica,Magnolia nilagirica (Zenker) Figlar,,3153206,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3153206
+R01,Saprosma foetens,Saprosma foetens,Saprosma foetens (Wight) K.Schum.,,2917684,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2917684
+R01,Osbeckia leschenaultiana,Osbeckia leschenaultiana,Osbeckia leschenaultiana DC.,,5600604,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5600604
+R01,Macaranga indica,Macaranga indica,Macaranga indica Wight,,3074272,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3074272
+R01,Phyllanthus,,Phyllanthus L.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Breynia retusa,Breynia retusa,Breynia retusa (Dennst.) Alston,,5383065,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5383065
+R01,Biophytum,,Biophytum DC.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Rubus ellipticus,Rubus ellipticus,Rubus ellipticus Sm.,,2991314,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2991314
+R01,Rubus fairholmianus,Rubus fairholmianus,Rubus fairholmianus Gardner,,2995903,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2995903
+R01,Berberis,,Berberis L.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Indigofera,,Indigofera L.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Symplocos foliosa,Symplocos foliosa,Symplocos foliosa Wight,,3643745,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/3643745
+R01,Lasianthus venulosus,Lasianthus venulosus,Lasianthus venulosus (Wight & Arn.) Wight,,5336898,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5336898
+R01,Psychotria nilgiriensis,Psychotria nilgiriensis,Psychotria nilgiriensis Deb & M.G.Gangop.,,2923711,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2923711
+R01,Tarenna,,Tarenna Gaertn.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Salix tetrasperma,Salix tetrasperma,Salix tetrasperma Roxb.,,5582578,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5582578
+R01,Rosa,,Rosa L.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Lantana,,Lantana L.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Pavetta breviflora,Pavetta breviflora,Pavetta breviflora DC.,,2924995,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2924995
+R01,Gardneria ovata,Gardneria ovata,Gardneria ovata Wall.,,4020337,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4020337
+R01,Cayratia,,Cayratia Juss.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Clematis smilacifolia,Clematis smilacifolia,Clematis smilacifolia Wall.,,7277742,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7277742
+R01,Clematis,,Clematis L.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R01,Thrixspermum filiforme,Thrixspermum filiforme,Thrixspermum filiforme (Hook.f.) Kuntze,,2797576,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2797576
+R01,Aerides ringens,Aerides ringens,Aerides ringens (Lindl.) C.E.C.Fisch.,,2811173,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2811173
+R01,Calanthe perrottetii,Calanthe perrottetii,Calanthe perrottetii A.Rich.,,2795086,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2795086
+R01,Oberonia,,Oberonia Lindl.,,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/009a59cd-831c-46f1-9758-64ccf4f1c899
+R02,Bos frontalis gaurus,Bos frontalis,"Bos frontalis gaurus C.H.Smith, 1827",,2441025,SUBSPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2441025
+R02,Funambulus palmarum,Funambulus palmarum,"Funambulus palmarum (Linnaeus, 1766)",,2437246,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2437246
+R02,Funambulus tristriatus,Funambulus tristriatus,"Funambulus tristriatus (Waterhouse, 1837)",,2437245,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2437245
+R02,Muntiacus muntjak,Muntiacus muntjak,"Muntiacus muntjak (Zimmermann, 1780)",,2440943,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2440943
+R02,Macaca silenus,Macaca silenus,"Macaca silenus (Linnaeus, 1758)",,2436617,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2436617
+R02,Ratufa indica,Ratufa indica,"Ratufa indica (Erxleben, 1777)",,2437565,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2437565
+R02,Rusa unicolor,Rusa unicolor,"Rusa unicolor (Kerr, 1792)",,7261386,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7261386
+R02,Elephas maximus,Elephas maximus,"Elephas maximus Linnaeus, 1758",,5219461,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5219461
+R02,Herpestes fuscus,Herpestes fuscus,"Herpestes fuscus Waterhouse, 1838",,2434249,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2434249
+R02,Pteropus medius,Pteropus medius,"Pteropus medius Temminck, 1825",,5787518,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5787518
+R02,Viverricula indica,Viverricula indica,"Viverricula indica (É.Geoffroy Saint-Hilaire, 1803)",,2434600,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2434600
+R02,Macaca radiata,Macaca radiata,"Macaca radiata (É.Geoffroy Saint-Hilaire, 1812)",,2436612,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2436612
+R02,Semnopithecus johnii,Semnopithecus johnii,"Semnopithecus johnii (J.Fischer, 1829)",,5786340,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5786340
+R02,Herpestes vitticollis,Herpestes vitticollis,"Herpestes vitticollis Bennett, 1835",,2434293,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2434293
+R02,Lepus nigricollis,Lepus nigricollis,"Lepus nigricollis F.Cuvier, 1823",,2436825,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2436825
+R02,Semnopithecus priam,Semnopithecus priam,"Semnopithecus priam Blyth, 1844",,4267223,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4267223
+R02,Hemitragus hylocrius,Hemitragus hylocrius,"Hemitragus hylocrius (Ogilby, 1838)",,5220175,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5220175
+R02,Hystrix indica,Hystrix indica,"Hystrix indica Kerr, 1792",,5219884,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5219884
+R02,Petaurista philippensis,Petaurista philippensis,"Petaurista philippensis (Elliot, 1839)",,5219697,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5219697
+R02,Herpestes edwardsi,Herpestes edwardsi,"Herpestes edwardsi (É.Geoffroy Saint-Hilaire, 1818)",,2434286,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2434286
+R02,Cuon alpinus,Cuon alpinus,"Cuon alpinus (Pallas, 1811)",,2434317,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2434317
+R02,Sus scrofa,Sus scrofa,"Sus scrofa Linnaeus, 1758",,7705930,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/7705930
+R02,Panthera pardus,Panthera pardus,"Panthera pardus (Linnaeus, 1758)",,5219436,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5219436
+R02,Varanus bengalensis,Varanus bengalensis,"Varanus bengalensis (Daudin, 1802)",,2470669,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2470669
+R02,Semnopithecus hypoleucos,Semnopithecus hypoleucos,"Semnopithecus hypoleucos Blyth, 1841",,4267224,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4267224
+R02,Ptyas mucosa,Ptyas mucosa,"Ptyas mucosa (Linnaeus, 1758)",,5224052,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5224052
+R02,Martes gwatkinsii,Martes gwatkinsii,"Martes gwatkinsii Horsfield, 1851",,5218863,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5218863
+R02,Moschiola indica,Moschiola indica,"Moschiola indica (Gray, 1852)",,5787125,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5787125
+R02,Melursus ursinus,Melursus ursinus,"Melursus ursinus (Shaw, 1791)",,2433395,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2433395
+R02,Chiroptera,,Chiroptera,,,ORDER,unresolved_source_name_preserved,https://www.gbif.org/dataset/b219d9b5-ab67-46a2-85b6-278cd7e30f93
+R02,Semnopithecus,,"Semnopithecus Desmarest, 1822",,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/b219d9b5-ab67-46a2-85b6-278cd7e30f93
+R02,Herpestes smithii,Herpestes smithii,"Herpestes smithii Gray, 1837",,2434267,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2434267
+R02,Prionailurus bengalensis,Prionailurus bengalensis,"Prionailurus bengalensis (Kerr, 1792)",,2434903,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2434903
+R02,Funambulus sublineatus,Funambulus sublineatus,"Funambulus sublineatus (Waterhouse, 1838)",,2437247,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2437247
+R02,Paradoxurus jerdoni,Paradoxurus jerdoni,"Paradoxurus jerdoni Blanford, 1885",,2434705,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2434705
+R02,Rattus satarae,Rattus satarae,"Rattus satarae Hinton, 1918",,4264919,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/4264919
+R02,Paradoxurus hermaphroditus,Paradoxurus hermaphroditus,"Paradoxurus hermaphroditus (Pallas, 1777)",,2434708,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2434708
+R02,Petinomys fuscocapillus,Petinomys fuscocapillus,"Petinomys fuscocapillus (Jerdon, 1847)",,2437256,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2437256
+R02,Axis axis,Axis axis,"Axis axis (Erxleben, 1777)",,2440934,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2440934
+R02,Lutrogale perspicillata,Lutrogale perspicillata,"Lutrogale perspicillata (I.Geoffroy Saint-Hilaire, 1826)",,2433686,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2433686
+R02,Panthera tigris,Panthera tigris,"Panthera tigris (Linnaeus, 1758)",,5219416,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5219416
+R02,Platacanthomys lasiurus,Platacanthomys lasiurus,"Platacanthomys lasiurus Blyth, 1859",,2438590,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2438590
+R02,Soricidae,,Soricidae,,,FAMILY,unresolved_source_name_preserved,https://www.gbif.org/dataset/b219d9b5-ab67-46a2-85b6-278cd7e30f93
+R02,Cynopterus,,"Cynopterus F.Cuvier, 1824",,,GENUS,unresolved_source_name_preserved,https://www.gbif.org/dataset/b219d9b5-ab67-46a2-85b6-278cd7e30f93
+R02,Amblonyx cinereus,Amblonyx cinereus,"Amblonyx cinereus (Illiger, 1815)",,5218899,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/5218899
+R02,Rodentia,,Rodentia,,,ORDER,unresolved_source_name_preserved,https://www.gbif.org/dataset/b219d9b5-ab67-46a2-85b6-278cd7e30f93
+R02,Lutra lutra,Lutra lutra,"Lutra lutra (Linnaeus, 1758)",,2433753,SPECIES,GBIF_backbone_interpreted,https://www.gbif.org/species/2433753
+R03,"Copsychus saularis (Linnaeus, 1758)",Copsychus saularis,,,2492680,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/2492680
+R03,"Pycnonotus jocosus (Linnaeus, 1758)",Pycnonotus jocosus,,,2486151,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/2486151
+R03,"Eudynamys scolopaceus (Linnaeus, 1758)",Eudynamys scolopaceus,,,2496347,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/2496347
+R03,"Aegithina tiphia (Linnaeus, 1758)",Aegithina tiphia,,,2484096,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/2484096
+R03,"Pomatorhinus horsfieldii Sykes, 1832",Pomatorhinus horsfieldii,,,2493332,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/2493332
+R03,"Cyornis tickelliae Blyth, 1843",Cyornis tickelliae,,,2492428,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/2492428
+R03,"Prinia socialis Sykes, 1832",Prinia socialis,,,2492752,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/2492752
+R03,"Pellorneum ruficeps Swainson, 1832",Pellorneum ruficeps,,,2493248,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/2493248
+R03,"Phylloscopus trochiloides (Sundevall, 1837)",Phylloscopus trochiloides,,,2493084,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/2493084
+R03,"Montecincla cachinnans (Jerdon, 1839)",Trochalopteron cachinnans,,,6101123,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/6101123
+R03,"Turdus simillimus Jerdon, 1839",Turdus simillimus,,,5846272,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/5846272
+R03,"Psilopogon viridis (Boddaert, 1783)",Psilopogon viridis,,,7796884,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/7796884
+R03,"Zosterops palpebrosus (Temminck, 1824)",Zosterops palpebrosus,,,2489362,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/2489362
+R03,Anser cygnoides f. domesticus,Anser cygnoides,,,2498034,FORM,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/2498034
+R03,"Muntiacus vaginalis (Boddaert, 1785)",Muntiacus muntjak,,,2440943,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/2440943
+R03,"Argya striata (Dumont, 1823)",Turdoides striata,,,7340537,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/7340537
+R03,"Platylomia amicta (Distant, 1889)",Platylomia amicta,,,7374794,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/7374794
+R03,"Upupa epops epops Linnaeus, 1758",Upupa epops,,,2498415,SUBSPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/2498415
+R03,"Strix leptogrammica Temminck, 1832",Strix leptogrammica,,,2497546,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/2497546
+R03,"Funambulus sublineatus (Waterhouse, 1838)",Funambulus sublineatus,,,2437247,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/2437247
+R03,"Myophonus horsfieldii Vigors, 1831",Myophonus horsfieldii,,,5789039,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/5789039
+R03,"Culicicapa ceylonensis (Swainson, 1820)",Culicicapa ceylonensis,,,2492634,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/2492634
+R03,"Phylloscopus magnirostris Blyth, 1843",Phylloscopus magnirostris,,,2493069,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/2493069
+R03,"Centropus sinensis (Stephens, 1815)",Centropus sinensis,,,5232005,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/5232005
+R03,"Ratufa indica (Erxleben, 1777)",Ratufa indica,,,2437565,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/2437565
+R03,"Raorchestes tinniens (Jerdon, 1853)",Raorchestes tinniens,,,5785816,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/5785816
+R03,"Pernis ptilorhynchus ruficollis Lesson, 1830",Pernis ptilorhynchus,,,5793241,SUBSPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/5793241
+R03,"Aquila fasciata fasciata Vieillot, 1822",Aquila fasciata,,,5844449,SUBSPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/5844449
+R03,"Ictinaetus malayensis (Temminck, 1822)",Ictinaetus malayensis,,,5229198,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/5229198
+R03,"Clanga clanga (Pallas, 1811)",Aquila clanga,,,2480509,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/2480509
+R03,"Parus cinereus Vieillot, 1818",Parus cinereus,,,6101070,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/6101070
+R03,"Macaca radiata (É.Geoffroy Saint-Hilaire, 1812)",Macaca radiata,,,2436612,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/2436612
+R03,"Micrixalus spelunca Biju, Garg, Gururaja, Shouche & Walujkar, 2014",Micrixalus spelunca,,,9835026,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/9835026
+R03,"Micrixalus phyllophilus (Jerdon, 1853)",Micrixalus phyllophilus,,,2429522,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/2429522
+R03,"Ghatixalus variabilis (Jerdon, 1853)",Ghatixalus variabilis,,,2423848,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/2423848
+R03,"Indirana beddomii (Günther, 1876)",Indirana beddomii,,,5218085,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/5218085
+R03,"Duttaphrynus melanostictus (Schneider, 1799)",Duttaphrynus melanostictus,,,2422538,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/2422538
+R03,"Raorchestes signatus (Boulenger, 1882)",Raorchestes signatus,,,5785794,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/5785794
+R03,"Uperodon triangularis (Günther, 1876)",Uperodon triangularis,,,9668627,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/9668627
+R03,"Coccinella transversalis Fabricus, 1781",Coccinella transversalis,,,5809749,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/5809749
+R03,"Melanitis leda Linnaeus, 1758",Melanitis leda,,,1895956,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/1895956
+R03,"Mycalesis anaxias Hewitson, 1862",Mycalesis anaxias,,,1893612,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/1893612
+R03,"Apis florea Fabricius, 1787",Apis florea,,,1341974,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/1341974
+R03,Colias nilagiriensis,Colias nilagiriensis,,,5803930,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/5803930
+R03,"Papilio crino Fabricius, 1792",Papilio crino,,,1937931,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/1937931
+R03,"Talicada nyseus (Guérin-Méneville, 1843)",Talicada nyseus,,,1933679,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/1933679
+R03,"Sus scrofa cristatus Wagner, 1839",Sus scrofa,,,7705930,SUBSPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/7705930
+R03,"Axis axis (Erxleben, 1777)",Axis axis,,,2440934,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/2440934
+R03,"Urva vitticollis (Bennett, 1835)",Herpestes vitticollis,,,2434293,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/2434293
+R03,"Paradoxurus jerdoni Blanford, 1885",Paradoxurus jerdoni,,,2434705,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/2434705
+R03,"Raorchestes ravii Zachariah, Dinesh, Kunhikrishnan, Das, Raju, Radhakrishnan, Palot & Kalesh, 2011",Raorchestes ravii,,,10684295,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/10684295
+R03,"Raorchestes coonoorensis (Biju & Bossuyt, 2009)",Raorchestes coonoorensis,,,10737737,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/10737737
+R03,"Libythea myrrha Godart, 1819",Libythea myrrha,,,1909810,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/1909810
+R03,Telinga oculus,Telinga oculus,,,10477747,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/10477747
+R03,"Cicindela aurofasciata Dejean, 1831",Cicindela aurofasciata,,,7507036,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/7507036
+R03,"Phalanta phalantha (Drury, 1773)",Phalanta phalantha,,,5806166,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/5806166
+R03,"Vanessa cardui (Linnaeus, 1758)",Vanessa cardui,,,4299368,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/4299368
+R03,"Cepora nerissa (Fabricius, 1775)",Cepora nerissa,,,1919741,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/1919741
+R03,"Apis cerana Fabricius, 1793",Apis cerana,,,1341979,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/1341979
+R03,"Monilesaurus montanus Pal, Vijayakumar, Shanker, Jayarajan & Deepak, 2018",Monilesaurus montanus,,,10191435,SPECIES,GBIF backbone interpreted; not taxonomic expert verification,https://www.gbif.org/species/10191435

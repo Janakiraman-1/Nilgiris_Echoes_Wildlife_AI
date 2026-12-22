@@ -1,0 +1,109 @@
+{
+  "raw_files": 146,
+  "raw_bytes": 338639663,
+  "media": {
+    "audio": {
+      "readable": 52
+    },
+    "image": {
+      "readable": 54,
+      "decode_failed_review": 2
+    }
+  },
+  "media_region": {
+    "district_inside_reported_uncertainty": 62,
+    "district_point_uncertain_boundary": 24,
+    "district_point_uncertainty_missing": 2,
+    "external_geography_unverified": 20
+  },
+  "occurrence_region": {
+    "district_inside_reported_uncertainty": 713,
+    "outside_district_point": 3910,
+    "district_point_uncertain_boundary": 11
+  },
+  "occurrences_by_source": {
+    "R01": 495,
+    "R02": 4139
+  },
+  "occurrences": 4634,
+  "context_climate_rows": 2241,
+  "imd_daily_grid_rows": 2193,
+  "imd_valid_rows": 2193,
+  "taxonomy_rows": 424,
+  "duplicate_pairs": 2,
+  "flagged_exclusions": 3,
+  "eligible_media": 80,
+  "classes": {
+    "audio": {
+      "Copsychus saularis": 1,
+      "Pycnonotus jocosus": 1,
+      "Eudynamys scolopaceus": 1,
+      "Aegithina tiphia": 1,
+      "Pomatorhinus horsfieldii": 1,
+      "Cyornis tickelliae": 1,
+      "Prinia socialis": 2,
+      "Pellorneum ruficeps": 1,
+      "Phylloscopus trochiloides": 1,
+      "Trochalopteron cachinnans": 1,
+      "Turdus simillimus": 1,
+      "Psilopogon viridis": 1,
+      "Zosterops palpebrosus": 1,
+      "Anser cygnoides": 1,
+      "Muntiacus muntjak": 2,
+      "Turdoides striata": 1,
+      "Platylomia amicta": 1,
+      "Upupa epops": 2,
+      "Strix leptogrammica": 2,
+      "Funambulus sublineatus": 1,
+      "Myophonus horsfieldii": 1,
+      "Culicicapa ceylonensis": 1,
+      "Phylloscopus magnirostris": 1,
+      "Centropus sinensis": 2,
+      "Ratufa indica": 1,
+      "Raorchestes tinniens": 2,
+      "ENV_NOISE": 20
+    },
+    "image": {
+      "Pernis ptilorhynchus": 2,
+      "Aquila fasciata": 1,
+      "Ictinaetus malayensis": 2,
+      "Aquila clanga": 1,
+      "Parus cinereus": 1,
+      "Culicicapa ceylonensis": 1,
+      "Macaca radiata": 3,
+      "Micrixalus spelunca": 2,
+      "Micrixalus phyllophilus": 2,
+      "Ghatixalus variabilis": 2,
+      "Indirana beddomii": 2,
+      "Raorchestes tinniens": 1,
+      "Duttaphrynus melanostictus": 4,
+      "Raorchestes signatus": 2,
+      "Uperodon triangularis": 1,
+      "Coccinella transversalis": 2,
+      "Melanitis leda": 1,
+      "Mycalesis anaxias": 1,
+      "Apis florea": 1,
+      "Colias nilagiriensis": 1,
+      "Papilio crino": 1,
+      "Talicada nyseus": 1,
+      "Sus scrofa": 1,
+      "Axis axis": 1,
+      "Herpestes vitticollis": 2,
+      "Paradoxurus jerdoni": 2,
+      "Raorchestes ravii": 1,
+      "Raorchestes coonoorensis": 1,
+      "Libythea myrrha": 2,
+      "Telinga oculus": 1,
+      "Cicindela aurofasciata": 1,
+      "Phalanta phalantha": 2,
+      "Vanessa cardui": 1,
+      "Cepora nerissa": 2,
+      "Apis cerana": 2,
+      "Monilesaurus montanus": 2
+    }
+  },
+  "source_media_count": {
+    "R03": 88,
+    "R04": 20
+  }
+}

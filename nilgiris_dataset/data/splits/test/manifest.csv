@@ -1,0 +1,10 @@
+media_id,source_id,relative_path,modality,species,component_group,split,reason,sha256,cross_modal_relationship
+GBIF-5133555964-0,R03,data/raw/audio/GBIF-5133555964-0.wav,audio,Phylloscopus trochiloides,GBIF-5133683167-0,test,provisional grouped partition; weak labels,8640c60b1ce5eec60de60364dac2ac623c5a2b17032ada95d00fa720aeccb01e,unavailable
+GBIF-5133655139-0,R03,data/raw/audio/GBIF-5133655139-0.wav,audio,Psilopogon viridis,GBIF-5133683167-0,test,provisional grouped partition; weak labels,f815319755e8a2dcc64c2828129a5a89061023495e3385752cf69c49b441d3b9,unavailable
+GBIF-5133661273-0,R03,data/raw/audio/GBIF-5133661273-0.wav,audio,Zosterops palpebrosus,GBIF-5133683167-0,test,provisional grouped partition; weak labels,c184437ce4fd6e750cd42ebfd1696b9bc6e304a46b3f8b644019a2190d32f9a3,unavailable
+GBIF-5133683167-0,R03,data/raw/audio/GBIF-5133683167-0.wav,audio,Anser cygnoides,GBIF-5133683167-0,test,provisional grouped partition; weak labels,e31fc683782618eaa34184c5145c391ad2c841bed026b941884a45c04a8e107f,unavailable
+GBIF-6413399511-0,R03,data/raw/images/GBIF-6413399511-0.jpg,image,Vanessa cardui,GBIF-6422200887-1,test,provisional grouped partition; weak labels,f4b1f89fcece8d28177d604cdb65ae23abcbe5f81628075bd8fad99e0f0fc614,unavailable
+GBIF-6413819659-0,R03,data/raw/images/GBIF-6413819659-0.jpg,image,Cepora nerissa,GBIF-6422200887-1,test,provisional grouped partition; weak labels,3d64cbfd329d90b6be421dfeb96539f4473bbaf72060a4a07c1786a96f274705,unavailable
+GBIF-6413819659-1,R03,data/raw/images/GBIF-6413819659-1.jpg,image,Cepora nerissa,GBIF-6422200887-1,test,provisional grouped partition; weak labels,688d509080627f57bd11c5c6dccf48d153344024b44b59e7b872a63a68fd7902,unavailable
+GBIF-6422200887-0,R03,data/raw/images/GBIF-6422200887-0.jpg,image,Apis cerana,GBIF-6422200887-1,test,provisional grouped partition; weak labels,a7c73e48b63bbffcd5cbb4da848761e2beb62b9d4feac3b2c23df00fd1967b0c,unavailable
+GBIF-6422200887-1,R03,data/raw/images/GBIF-6422200887-1.jpg,image,Apis cerana,GBIF-6422200887-1,test,provisional grouped partition; weak labels,cf7abd76e03055ca63ad3401addf4657ef41e3cb293013cb8706e16ca31319a6,unavailable

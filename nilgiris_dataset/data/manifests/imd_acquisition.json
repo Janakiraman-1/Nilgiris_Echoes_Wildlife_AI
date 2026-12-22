@@ -1,0 +1,20 @@
+[
+  {
+    "source_id": "G03",
+    "path": "data/raw/government/IMD_rainfall_025_2024.nc",
+    "url": "https://www.imdpune.gov.in/cmpg/Griddata/RF25.php (POST RF25=2024)",
+    "retrieved_utc": "2026-12-19T13:05:00.878222+00:00",
+    "status": "downloaded_validated_container",
+    "bytes": 25501532,
+    "sha256": "1ef02aeba5694dbb57a6cca23a3c2cc11740affb185137c1eacbeab59893228a"
+  },
+  {
+    "source_id": "G03",
+    "path": "data/raw/government/IMD_rainfall_025_2025.nc",
+    "url": "https://www.imdpune.gov.in/cmpg/Griddata/RF25.php (POST RF25=2025)",
+    "retrieved_utc": "2026-12-19T13:05:00.822717+00:00",
+    "status": "downloaded_validated_container",
+    "bytes": 25431832,
+    "sha256": "7d03cd397ebb1d7209ffae947d3965113643e1f30023cca657f0aa2c800af035"
+  }
+]

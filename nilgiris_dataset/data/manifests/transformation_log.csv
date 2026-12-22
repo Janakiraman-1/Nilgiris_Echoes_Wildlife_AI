@@ -1,0 +1,11 @@
+rule_id,source_id,field_group,original,transformation,output
+T01,G01,District GIS,733 source features; one unique TN The Nilgiris dtcode 587 feature; source CRS EPSG:7755,Reproject selected polygon to EPSG:4326; retain original country archive,data/processed/metadata/nilgiris_district.geojson
+T02,R01/R02,Occurrence columns,Darwin Core source occurrence.txt; preserve file and row index,"Project fields to contextual schema; leave coordinates in raw only; preserve scientific name, dates, sampling protocol and provenance",data/processed/metadata/ecological_metadata.csv
+T03,R01/R02,Taxonomy,Original name retained,"GBIF speciesKey and canonical species; unresolved names marked, no guessing",data/processed/metadata/species_taxonomy.csv
+T04,R01/R02/R03,Geography,Raw source location retained,Point in district polygon and approximate uncertainty-versus-boundary margin; flag locations crossing boundary or missing uncertainty; no relocated coordinates,data/processed/metadata/ecological_metadata.csv; data/manifests/*_manifest.csv
+T05,G02,Handbook p18/p23,"48 reported numeric cells, manual extraction","Preserve reported values; mark review only, no correction or imputation",data/processed/metadata/ecological_metadata.csv
+T06,G03,IMD NetCDF,2 annual grids with native values,Select 3 grid centers by district polygon; calendar dates; missing negatives not imputed; keep grid scale,data/processed/metadata/ecological_metadata.csv
+T07,R03/R04,Media quality,Native media bytes kept,Full decoding; flag clip/silence/blur/brightness; hash exact bytes and audio PCM; dHash candidates,data/manifests/audio_manifest.csv; data/manifests/image_manifest.csv
+T08,R03/R04,Duplicates,All raw kept,Exclude exact duplicate copy only; keep and group near-image candidate; no outlier deletion,data/manifests/duplicate_records.csv; data/manifests/removed_records.csv
+T09,R03/R04,Partitions,"One media observation per row, no synthetic pairs",Union occurrence/contributor/session and duplicate groups; held-out taxon partition and noise/review pools,data/splits/*/manifest.csv
+T10,R01/R02,Sensitive coordinates,Coordinates remain in original data,"Do not put precise wildlife coordinates in analysis tables; raw and links private, review for public release",data/processed/metadata/ecological_metadata.csv

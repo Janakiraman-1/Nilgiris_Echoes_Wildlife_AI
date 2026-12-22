@@ -1,0 +1,3 @@
+record_id,related_id,type,action,distance
+GBIF-5133632150-0,GBIF-5133632149-0,exact_bytes,group/exclude subsequent copy; keep raw,0
+GBIF-5063661368-1,GBIF-5063661368-0,perceptual_hash_candidate,group for split; manually review; keep both,4

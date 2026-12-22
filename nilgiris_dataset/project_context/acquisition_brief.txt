@@ -1,0 +1,427 @@
+# MISSION: BUILD A HIGH-QUALITY NILGIRIS WILDLIFE DATASET FOR ECO-DISCOVER-X
+
+You are acting as a senior biodiversity data scientist, ecological researcher, machine-learning data engineer and research-data acquisition specialist.
+
+I am developing **EcoDiscover-X**, a multimodal AI platform for biodiversity discovery and unknown wildlife recognition for Ooty Hacks 2026.
+
+I will provide:
+1. The complete project description.
+2. The original problem statement PDF.
+3. Our system architecture.
+4. The research and model requirements.
+
+Read these documents completely before acquiring any data. Use the actual project requirements to determine what datasets are needed.
+
+## 1. Primary objective
+
+Find, verify, acquire and prepare the highest-quality publicly accessible wildlife datasets related to:
+
+**Primary geographic area: Nilgiris District, Tamil Nadu, India.**
+
+**Secondary geographic area: Nilgiri Biosphere Reserve**, including relevant portions of Tamil Nadu, Kerala and Karnataka.
+
+Keep these geographic areas separately labelled. Do not incorrectly classify the entire Western Ghats or neighbouring forest divisions as Nilgiris District.
+
+Our primary preference is official Indian government data.
+
+Search the latest available sources and identify whether each dataset is:
+- Live or genuinely real-time.
+- Periodically updated.
+- A historical research dataset.
+- A static reference dataset.
+
+Never describe historical data as real-time.
+
+## 2. Search official sources first
+
+Investigate the following sources and their associated APIs, data-download facilities, repositories and publications.
+
+**Government priority:**
+
+- National Biodiversity Authority (NBA) – BIOMIS.
+- Tamil Nadu Biodiversity Board and state biodiversity portals.
+- Tamil Nadu Forest Department.
+- Nilgiris Forest Division and relevant wildlife divisions.
+- Mudumalai Tiger Reserve.
+- National Tiger Conservation Authority (NTCA).
+- Wildlife Institute of India (WII).
+- Zoological Survey of India (ZSI).
+- Botanical Survey of India (BSI), where relevant to habitat data.
+- Indian Institute of Remote Sensing (IIRS), ISRO.
+- Forest Survey of India (FSI).
+- Tamil Nadu State GIS.
+- Government of India's Open Government Data Platform.
+- Relevant government research publications and official environmental monitoring repositories.
+
+Search for actual downloadable data rather than stopping at reports or species webpages.
+
+**Secondary research and open-data sources:**
+
+Only when government sources do not provide the required media or labels, investigate:
+
+- Wildlife Insights.
+- GBIF.
+- Zenodo.
+- Figshare.
+- Research data repositories.
+- India Ecoacoustics Network.
+- Western Ghats acoustic research datasets.
+- Nature Conservation Foundation datasets.
+- Other scientifically credible biodiversity research repositories.
+
+Clearly distinguish government-owned, government-hosted, government-research, institutional and citizen-science data.
+
+Do not falsely describe a third-party dataset as an official government dataset.
+
+## 3. Acquire three separate datasets
+
+### A. Wildlife audio dataset
+
+Find original audio files, preferably WAV or FLAC.
+
+Prioritise:
+- Bird calls.
+- Mammal vocalisations.
+- Frog and amphibian calls.
+- Insect sounds.
+- Other forest wildlife vocalisations.
+- Mixed forest soundscapes.
+- Environmental sounds for noise rejection.
+
+Where available, obtain:
+- Species identification.
+- Audio annotations.
+- Start and end timestamps.
+- Recording date and time.
+- Recording location or site.
+- Sampling frequency.
+- Recording device.
+- Annotator identity or verification status.
+- Environmental noise labels.
+
+Do not label an entire soundscape as one species when it contains multiple animals.
+
+Preserve overlapping vocalisations and multi-species annotations.
+
+### B. Camera-trap image dataset
+
+Find original wildlife photographs in JPG, JPEG or PNG format.
+
+Prioritise:
+- Mammals.
+- Birds.
+- Reptiles.
+- Amphibians.
+- Other identifiable wildlife.
+
+Obtain associated information wherever available:
+- Species label.
+- Capture timestamp.
+- Camera or deployment identifier.
+- Camera-trap sequence identifier.
+- Site or habitat.
+- Image quality information.
+- Bounding boxes.
+- Annotation and reviewer information.
+
+Do not assume that images appearing in a published government report are available as downloadable training images.
+
+Investigate permission and access arrangements when original images are restricted.
+
+### C. Ecological metadata dataset
+
+Find structured datasets containing:
+- Species names and taxonomy.
+- Scientific names and synonyms.
+- Species occurrence records.
+- Habitat classifications.
+- Forest types.
+- Elevation.
+- Temperature.
+- Rainfall.
+- Season.
+- Date and time.
+- Geographic coordinates.
+- Protected-area boundaries.
+- Relevant environmental and geographic layers.
+
+Use these data as contextual evidence, not as unquestionable ground truth.
+
+## 4. Dataset source verification
+
+For every candidate dataset, verify:
+
+1. Dataset name.
+2. Original publisher and data owner.
+3. Official source URL.
+4. Geographic coverage.
+5. Whether the Nilgiris are actually represented.
+6. Collection period.
+7. Last updated date.
+8. File formats.
+9. Number of files and records, when verifiable.
+10. Number of species and class distribution.
+11. Annotation quality and verification method.
+12. Licence and permitted use.
+13. Whether commercial or hackathon usage is permitted.
+14. Whether an API or bulk-download facility exists.
+15. Whether access requires permission or registration.
+
+Assign each dataset a quality and suitability score out of 100.
+
+Do not invent dataset sizes, geographic coverage, labels or licences.
+
+If access is restricted, document the permission process instead of attempting to bypass access controls.
+
+## 5. Download the datasets
+
+Do not just give me URLs.
+
+Download all datasets that are legally accessible and suitable for the project.
+
+Organise the files as follows:
+
+data/
+    raw/
+        government/
+        research/
+        audio/
+        images/
+        metadata/
+
+    interim/
+        audio/
+        images/
+        metadata/
+
+    processed/
+        audio/
+        images/
+        metadata/
+
+    splits/
+        train/
+        validation/
+        test/
+        unknown_pool/
+        noise_pool/
+
+    manifests/
+    reports/
+
+Preserve original downloaded files under `raw/`. Never overwrite or modify original source data.
+
+For large datasets:
+- Estimate download size before downloading.
+- Check available disk space.
+- Download in resumable chunks where supported.
+- Use official APIs or approved download methods.
+- Do not silently omit files.
+- Record partial downloads and provide reproducible continuation commands.
+
+## 6. Strict data-quality and cleaning pipeline
+
+Develop a reproducible Python data-cleaning pipeline using appropriate libraries such as pandas, NumPy, librosa, soundfile, Pillow and OpenCV.
+
+### Tabular cleaning
+
+- Inspect every input file and its schema.
+- Remove fully empty rows.
+- Identify duplicate records.
+- Detect conflicting species labels.
+- Standardise column names.
+- Normalise scientific names and taxonomic synonyms using verifiable taxonomic references.
+- Validate dates, coordinates and geographic boundaries.
+- Identify impossible latitude/longitude values.
+- Check missing and inconsistent fields.
+- Remove irrelevant administrative columns from the final training tables.
+- Preserve useful metadata and source provenance.
+
+Never discard the original values.
+
+Keep a record of every removed, corrected or transformed row and column.
+
+### Audio cleaning
+
+- Validate file integrity.
+- Identify unreadable or corrupted files.
+- Check sample rate, channel count, bit depth and duration.
+- Detect silent recordings.
+- Identify clipping and severe recording distortion.
+- Identify duplicate files using checksums.
+- Detect near-duplicate recordings carefully.
+- Remove only recordings that are genuinely unsuitable for their intended use.
+- Preserve original files and annotations.
+
+Do not blindly remove unusual frequencies or low-volume animal calls.
+
+### Image cleaning
+
+- Validate image integrity.
+- Identify corrupted or unreadable images.
+- Detect exact duplicates through file hashes.
+- Detect near-duplicate images using perceptual hashes.
+- Check image resolution.
+- Calculate blur and brightness quality scores.
+- Flag obscured or unusable images.
+- Preserve useful images even when quality is imperfect.
+- Maintain camera-trap sequence relationships.
+
+Do not remove a legitimate sequence of images merely because multiple photographs look similar.
+
+### IMPORTANT: Biological outliers must be preserved
+
+Our central research objective is unfamiliar wildlife and unusual biological observations.
+
+Therefore:
+
+**Never automatically remove a sample merely because it is statistically unusual.**
+
+Distinguish:
+- Corrupted files.
+- Sensor failures.
+- Incorrect metadata.
+- Duplicate observations.
+- Environmental artefacts.
+- Rare but biologically valid observations.
+- Potentially unfamiliar biological observations.
+
+Maintain a separate review pool for unusual biological observations.
+
+A statistically unusual species record could be exactly the type of sample our open-set recognition system needs.
+
+## 7. Geographic and temporal validation
+
+Use a documented Nilgiris District boundary for the primary geographic filter.
+
+Create a separate geographic filter for the broader Nilgiri Biosphere Reserve.
+
+Validate coordinates against the correct geographic region.
+
+Keep uncertain locations in a separate category.
+
+Do not fabricate coordinates or move records to the centre of a forest to make them appear geographically valid.
+
+Protect exact locations of endangered or sensitive species. Do not expose restricted camera-trap coordinates in public output or dashboard maps.
+
+## 8. Prevent data leakage
+
+This is essential for reliable machine-learning evaluation.
+
+Do not randomly split individual audio clips or similar camera-trap frames when they originate from the same recording or deployment.
+
+Use grouped splits based on site, recording session, deployment or time period as appropriate.
+
+Keep:
+- Training data.
+- Validation data.
+- Independent test data.
+- Held-out known species for simulated unknown detection.
+- Unlabelled or unfamiliar observations.
+- Environmental noise.
+
+Do not mix held-out species into the known-species training labels.
+
+Do not use the same source recording in both training and testing.
+
+## 9. Match the dataset to our architecture
+
+Our architecture uses:
+
+- Perch or BirdNET for audio representations.
+- MegaDetector and BioCLIP for wildlife image representations.
+- A habitat/species context model.
+- An open-set multimodal fusion engine.
+- An unknown observation clustering system.
+- An explicit noise or uncertainty category.
+
+Prepare compatible manifests for each modality.
+
+Important: do not fabricate audio-image pairs.
+
+Only join audio and images when a genuine shared site, timestamp, deployment or other documented relationship supports the association.
+
+Otherwise, preserve them as independent observations and mark the cross-modal relationship as unavailable.
+
+Provide a modality-availability flag for each observation.
+
+## 10. Required outputs
+
+Produce these files:
+
+1. `DATASET_SOURCE_REGISTER.csv`
+   - All investigated datasets and their provenance.
+
+2. `DATASET_LICENSE_REGISTER.csv`
+   - Licence, ownership, permitted uses and restrictions.
+
+3. `dataset_manifest.csv`
+   - Every downloaded file, its source, modality, location, label and quality status.
+
+4. `audio_manifest.csv`
+
+5. `image_manifest.csv`
+
+6. `ecological_metadata.csv`
+
+7. `species_taxonomy.csv`
+   - Canonical species name, scientific name, synonyms, taxonomic rank and source.
+
+8. `removed_records.csv`
+   - Removed records and exact reasons.
+
+9. `duplicate_records.csv`
+   - Exact and near-duplicate information.
+
+10. `data_quality_report.md`
+    - Quality statistics before and after cleaning.
+
+11. `geographic_coverage_report.md`
+    - Nilgiris District and Nilgiri Biosphere Reserve coverage.
+
+12. `class_distribution_report.md`
+    - Species counts, class imbalance and rare species.
+
+13. `DATASET_README.md`
+    - Instructions for using the prepared dataset.
+
+14. `DATASET_ACQUISITION_SUMMARY.md`
+    - What was found, downloaded, restricted or unavailable.
+
+15. `prepare_dataset.py`
+    - Reproducible dataset cleaning and preparation pipeline.
+
+16. `train_val_test_split.py`
+    - Reproducible leakage-resistant dataset split.
+
+## 11. Final acceptance criteria
+
+Before declaring the dataset ready:
+
+- Confirm that every downloaded file can be read.
+- Confirm that file hashes and dataset manifests are recorded.
+- Confirm that duplicate detection has been performed.
+- Confirm that invalid geographic records have been flagged.
+- Confirm that labels and taxonomy have traceable sources.
+- Confirm that the training tables contain only relevant columns while retaining provenance.
+- Confirm that valid rare observations have not been discarded as outliers.
+- Confirm that no train/test leakage has been introduced.
+- Confirm that dataset licences permit the intended usage.
+- Confirm that audio, image and metadata counts match the actual downloaded files.
+- Confirm that all limitations are documented.
+
+Provide a final dataset readiness score out of 100, with separate scores for audio, images and metadata.
+
+Do not claim the dataset is fully ready if any important modality is missing or access is restricted.
+
+## 12. Start execution
+
+First inspect my complete project description and architecture.
+
+Then search the latest government datasets relevant to the Nilgiris.
+
+Prepare a ranked source register, acquire the best accessible datasets, and build the reproducible cleaning pipeline.
+
+Prioritise dataset authenticity, geographic relevance, annotation quality, licensing and scientific usefulness over simply collecting a large number of files.
+
+The final objective is a clean, traceable, scientifically defensible dataset that can genuinely train and evaluate our multimodal open-world biodiversity discovery system.

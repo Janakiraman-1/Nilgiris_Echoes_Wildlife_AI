@@ -1,0 +1,99 @@
+[
+  {
+    "query": "https://api.gbif.org/v1/occurrence/search?country=IN&hasCoordinate=true&decimalLatitude=11.185%2C11.706&decimalLongitude=76.233%2C77.015&kingdomKey=1&mediaType=Sound&limit=100&offset=0",
+    "path": "data/raw/metadata/gbif_api/Sound_all_0.json",
+    "result_count": 314,
+    "page_records": 100,
+    "offset": 0
+  },
+  {
+    "query": "https://api.gbif.org/v1/occurrence/search?country=IN&hasCoordinate=true&decimalLatitude=11.185%2C11.706&decimalLongitude=76.233%2C77.015&kingdomKey=1&mediaType=Sound&limit=100&offset=100",
+    "path": "data/raw/metadata/gbif_api/Sound_all_100.json",
+    "result_count": 314,
+    "page_records": 100,
+    "offset": 100
+  },
+  {
+    "query": "https://api.gbif.org/v1/occurrence/search?country=IN&hasCoordinate=true&decimalLatitude=11.185%2C11.706&decimalLongitude=76.233%2C77.015&kingdomKey=1&mediaType=Sound&limit=100&offset=200",
+    "path": "data/raw/metadata/gbif_api/Sound_all_200.json",
+    "result_count": 314,
+    "page_records": 100,
+    "offset": 200
+  },
+  {
+    "query": "https://api.gbif.org/v1/occurrence/search?country=IN&hasCoordinate=true&decimalLatitude=11.185%2C11.706&decimalLongitude=76.233%2C77.015&kingdomKey=1&mediaType=Sound&limit=100&offset=300",
+    "path": "data/raw/metadata/gbif_api/Sound_all_300.json",
+    "result_count": 314,
+    "page_records": 14,
+    "offset": 300
+  },
+  {
+    "query": "https://api.gbif.org/v1/occurrence/search?country=IN&hasCoordinate=true&decimalLatitude=11.185%2C11.706&decimalLongitude=76.233%2C77.015&kingdomKey=1&mediaType=StillImage&limit=100&offset=0&classKey=212",
+    "path": "data/raw/metadata/gbif_api/StillImage_212_0.json",
+    "result_count": 5489,
+    "page_records": 100,
+    "offset": 0
+  },
+  {
+    "query": "https://api.gbif.org/v1/occurrence/search?country=IN&hasCoordinate=true&decimalLatitude=11.185%2C11.706&decimalLongitude=76.233%2C77.015&kingdomKey=1&mediaType=StillImage&limit=100&offset=0&classKey=359",
+    "path": "data/raw/metadata/gbif_api/StillImage_359_0.json",
+    "result_count": 2165,
+    "page_records": 100,
+    "offset": 0
+  },
+  {
+    "query": "https://api.gbif.org/v1/occurrence/search?country=IN&hasCoordinate=true&decimalLatitude=11.185%2C11.706&decimalLongitude=76.233%2C77.015&kingdomKey=1&mediaType=StillImage&limit=100&offset=0&classKey=358",
+    "path": "data/raw/metadata/gbif_api/StillImage_358_0.json",
+    "result_count": 0,
+    "page_records": 0,
+    "offset": 0
+  },
+  {
+    "query": "https://api.gbif.org/v1/occurrence/search?country=IN&hasCoordinate=true&decimalLatitude=11.185%2C11.706&decimalLongitude=76.233%2C77.015&kingdomKey=1&mediaType=StillImage&limit=100&offset=0&classKey=131",
+    "path": "data/raw/metadata/gbif_api/StillImage_131_0.json",
+    "result_count": 371,
+    "page_records": 100,
+    "offset": 0
+  },
+  {
+    "query": "https://api.gbif.org/v1/occurrence/search?country=IN&hasCoordinate=true&decimalLatitude=11.185%2C11.706&decimalLongitude=76.233%2C77.015&kingdomKey=1&mediaType=StillImage&limit=100&offset=0&classKey=216",
+    "path": "data/raw/metadata/gbif_api/StillImage_216_0.json",
+    "result_count": 4197,
+    "page_records": 100,
+    "offset": 0
+  },
+  {
+    "query": "https://api.gbif.org/v1/occurrence/search?country=IN&hasCoordinate=true&decimalLatitude=11.185%2C11.706&decimalLongitude=76.233%2C77.015&kingdomKey=1&mediaType=StillImage&limit=100&offset=0",
+    "error": "HTTP Error 503: Service Unavailable"
+  },
+  {
+    "query": "https://api.gbif.org/v1/occurrence/search?country=IN&hasCoordinate=true&decimalLatitude=11.185%2C11.706&decimalLongitude=76.233%2C77.015&kingdomKey=1&mediaType=StillImage&coordinateUncertaintyInMeters=0%2C1000&limit=100&offset=0&classKey=212",
+    "path": "data/raw/metadata/gbif_api/StillImage_precise_212.json",
+    "result_count": 2439,
+    "page_records": 100
+  },
+  {
+    "query": "https://api.gbif.org/v1/occurrence/search?country=IN&hasCoordinate=true&decimalLatitude=11.185%2C11.706&decimalLongitude=76.233%2C77.015&kingdomKey=1&mediaType=StillImage&coordinateUncertaintyInMeters=0%2C1000&limit=100&offset=0&classKey=359",
+    "path": "data/raw/metadata/gbif_api/StillImage_precise_359.json",
+    "result_count": 541,
+    "page_records": 100
+  },
+  {
+    "query": "https://api.gbif.org/v1/occurrence/search?country=IN&hasCoordinate=true&decimalLatitude=11.185%2C11.706&decimalLongitude=76.233%2C77.015&kingdomKey=1&mediaType=StillImage&coordinateUncertaintyInMeters=0%2C1000&limit=100&offset=0&classKey=131",
+    "path": "data/raw/metadata/gbif_api/StillImage_precise_131.json",
+    "result_count": 47,
+    "page_records": 47
+  },
+  {
+    "query": "https://api.gbif.org/v1/occurrence/search?country=IN&hasCoordinate=true&decimalLatitude=11.185%2C11.706&decimalLongitude=76.233%2C77.015&kingdomKey=1&mediaType=StillImage&coordinateUncertaintyInMeters=0%2C1000&limit=100&offset=0&classKey=216",
+    "path": "data/raw/metadata/gbif_api/StillImage_precise_216.json",
+    "result_count": 1375,
+    "page_records": 100
+  },
+  {
+    "query": "https://api.gbif.org/v1/occurrence/search?country=IN&hasCoordinate=true&decimalLatitude=11.185%2C11.706&decimalLongitude=76.233%2C77.015&kingdomKey=1&mediaType=StillImage&coordinateUncertaintyInMeters=0%2C1000&limit=100&offset=0",
+    "path": "data/raw/metadata/gbif_api/StillImage_precise_all.json",
+    "result_count": 4679,
+    "page_records": 100
+  }
+]

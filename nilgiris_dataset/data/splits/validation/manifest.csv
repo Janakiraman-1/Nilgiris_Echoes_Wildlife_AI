@@ -1,0 +1,3 @@
+media_id,source_id,relative_path,modality,species,component_group,split,reason,sha256,cross_modal_relationship
+GBIF-5008215126-0,R03,data/raw/audio/GBIF-5008215126-0.wav,audio,Muntiacus muntjak,GBIF-4923906357-0,validation,provisional grouped partition; weak labels,54cca9e235e04bc9ff5aa234b500122d430d22d2268ceb7a88f2f635afa4afbb,unavailable
+GBIF-5069816487-0,R03,data/raw/images/GBIF-5069816487-0.jpg,image,Raorchestes coonoorensis,GBIF-5069816487-0,validation,provisional grouped partition; weak labels,e89e9e3b7aa0a45df831a98e6a92945274f1c20d3b3efff4bf38423fe47d6fa6,unavailable

@@ -1,0 +1,38 @@
+[
+  {
+    "source_id": "G01",
+    "path": "data/raw/government/district_nwic_geojson.zip",
+    "url": "https://nwdp.nwic.gov.in/dataset/6c1af675-1dec-4927-882c-c1ba9d73f76b/resource/8d9aa2e9-9806-4f26-a4ac-48ba21e9b96d/download/district_nwic_geojson.zip",
+    "retrieved_utc": "2026-12-19T12:56:27.010398+00:00",
+    "status": "downloaded_validated_container",
+    "bytes": 71238839,
+    "sha256": "44c734cc72139f2447dcebfe2791cac862dc5ba265e158912d797cf3410d5c37"
+  },
+  {
+    "source_id": "R01",
+    "path": "data/raw/research/ncf_plants_v1.zip",
+    "url": "https://cloud.gbif.org/asia/archive.do?r=ncf-nrp-plants-surveys&v=1.0",
+    "retrieved_utc": "2026-12-19T12:56:27.012554+00:00",
+    "status": "downloaded_validated_container",
+    "bytes": 25933,
+    "sha256": "ba6157cb977630f9f24ba165250a9266ce7fa1f1f9d56e8416bc038af74504bb"
+  },
+  {
+    "source_id": "R02",
+    "path": "data/raw/research/ncf_mammals_v1.zip",
+    "url": "https://cloud.gbif.org/asia/archive.do?r=anam-mammals-2023-26&v=1.0",
+    "retrieved_utc": "2026-12-19T12:56:27.015627+00:00",
+    "status": "downloaded_validated_container",
+    "bytes": 285304,
+    "sha256": "037715c3ca77190bca3335cefb37426542d3d0e196cb378fce1881491f12adc7"
+  },
+  {
+    "source_id": "G02",
+    "path": "data/raw/government/nilgiris_handbook_2024_2025.pdf",
+    "url": "https://cdn.s3waas.gov.in/s339461a19e9eddfb385ea76b26521ea48/uploads/2026/07/17842881578409.pdf",
+    "retrieved_utc": "2026-12-19T12:56:35.194310+00:00",
+    "status": "downloaded_validated_container",
+    "bytes": 5498119,
+    "sha256": "4589fcdce792f4e9748355a98da0604f55ead592f2e08fdfa1ebe1d29da645fc"
+  }
+]

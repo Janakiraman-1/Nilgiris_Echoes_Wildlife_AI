@@ -1,0 +1,21 @@
+{
+  "raw_files_all_hashes_verified": 146,
+  "raw_bytes": 338639663,
+  "media_records": 108,
+  "audio": 52,
+  "image": 56,
+  "media_decode_reviews": 2,
+  "camera_traps": 0,
+  "ecological_rows": 6875,
+  "split_counts": {
+    "train": 26,
+    "validation": 2,
+    "test": 9,
+    "unknown_pool": 7,
+    "noise_pool": 20,
+    "review_pool": 44
+  },
+  "verified_group_and_hash_disjointness": "pass",
+  "site_disjointness": "untestable",
+  "note": "Known failed images deliberately retained; validator checks manifest and container integrity, not a fresh decode of all media. Preparation performs decode."
+}
