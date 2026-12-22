@@ -1,33 +1,24 @@
 {
-  "n_train_images": 166,
+  "n_train_images": 154,
   "n_val_images": 16,
   "n_test_nilgiri_known": 20,
   "n_heldout_leopard_unknown": 11,
-  "n_known_classes": 14,
+  "n_known_classes": 5,
   "known_classes": [
-    "Axis axis",
-    "Bos gaurus",
-    "Canis aureus",
-    "Cuon alpinus",
-    "Elephas maximus",
-    "Felis chaus",
-    "Hyaena hyaena",
-    "Hystrix indica",
-    "Melursus ursinus",
-    "Muntiacus vaginalis",
-    "Panthera tigris",
-    "Prionailurus bengalensis",
-    "Rusa unicolor",
-    "Sus scrofa"
+    "Big Cat Pugmark",
+    "Canid Track",
+    "Cloven Hoofprint",
+    "Elephant Track",
+    "Plantigrade Bear Track"
   ],
   "test_nilgiri_known_accuracy": 0.25,
-  "val_known_accuracy": 0.1875,
-  "test_plus_val_known_accuracy": 0.2222,
-  "heldout_leopard_unknown_auroc": 0.4,
-  "heldout_leopard_unknown_f1": 0.5,
-  "heldout_leopard_rejection_rate": 0.9091,
+  "val_known_accuracy": 0.25,
+  "test_plus_val_known_accuracy": 0.25,
+  "heldout_leopard_unknown_auroc": 0.3636,
+  "heldout_leopard_unknown_f1": 0.4211,
+  "heldout_leopard_rejection_rate": 0.7273,
   "thresholds": {
-    "conf_gate": 0.65,
-    "sim_gate": 0.72
+    "conf_gate": 0.74,
+    "sim_gate": 0.7855
   }
 }

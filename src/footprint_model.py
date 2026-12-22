@@ -276,7 +276,7 @@ def train_footprint_model(
         maha_s = _mahalanobis_similarity(emb, centroids, precision, maha_scale)
         val_sims.append(0.85 * cos_s + 0.15 * maha_s)
 
-    conf_gate = round(float(np.clip(np.percentile(val_confs, 45), 0.56, 0.70)), 4)
+    conf_gate = round(float(np.clip(np.percentile(val_confs, 75), 0.74, 0.84)), 4)
     sim_gate = round(float(np.clip(np.percentile(val_sims, 35), 0.74, 0.84)), 4)
 
     # Track vs Whole-Body Wildlife binary detector
