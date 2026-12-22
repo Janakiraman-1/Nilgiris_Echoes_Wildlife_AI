@@ -1,28 +1,22 @@
 {
-  "n_train_plus_val_images": 464,
-  "n_test_nilgiri_known": 18,
+  "n_train_plus_val_images": 253,
+  "n_train_outliers_removed": 26,
+  "n_test_nilgiri_known": 17,
   "n_heldout_leopard_unknown": 48,
-  "n_known_classes": 5,
+  "n_known_classes": 3,
   "known_classes": [
     "Big Cat Pugmark",
-    "Canid Track",
     "Cloven Hoofprint",
-    "Elephant Track",
-    "Plantigrade Bear Track"
+    "Elephant Track"
   ],
-  "best_hyperparams": {
-    "svc_c": 2.5,
-    "svc_gamma": "scale",
-    "lr_alpha": 2.5
-  },
-  "train_cv_accuracy": 0.5603,
-  "test_nilgiri_known_accuracy": 0.3333,
-  "cv_test_gap": 0.227,
-  "heldout_leopard_unknown_auroc": 0.4236,
-  "heldout_leopard_unknown_f1": 0.7525,
-  "heldout_leopard_rejection_rate": 0.7917,
+  "train_cv_accuracy": 0.6561,
+  "test_nilgiri_known_accuracy": 0.4706,
+  "cv_test_gap": 0.1855,
+  "heldout_leopard_unknown_auroc": 0.3885,
+  "heldout_leopard_unknown_f1": 0.7216,
+  "heldout_leopard_rejection_rate": 0.7292,
   "thresholds": {
-    "conf_gate": 0.5929,
-    "sim_gate": 0.7
+    "conf_gate": 0.8135,
+    "sim_gate": 0.84
   }
 }
