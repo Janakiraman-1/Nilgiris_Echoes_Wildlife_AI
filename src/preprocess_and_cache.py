@@ -175,45 +175,136 @@ def build_real_catalog() -> pd.DataFrame:
                 }
             )
 
-    # Merge dataset/{Elephant,Gaur,Peacock,Sambar_Deer,Tiger,Wild_Boar} with stratified 80/20 Train/Test split
+    # Merge dataset/{Elephant,Gaur,Peacock,Sambar_Deer,Tiger,Wild_Boar} images & .wav clips
     img_exts = {".jpg", ".jpeg", ".png", ".webp"}
     for sp in KNOWN_SPECIES:
         sp_dir = DATASET_DIR / sp
         if not sp_dir.exists():
             continue
-        img_paths = sorted([p for p in sp_dir.iterdir() if p.is_file() and p.suffix.lower() in img_exts])
-        if not img_paths:
-            continue
-
-        n_imgs = len(img_paths)
-        if n_imgs == 1:
-            n_train = 1
-        else:
-            n_train = max(1, int(round(0.8 * n_imgs)))
-            if n_train == n_imgs:
-                n_train = n_imgs - 1
-
         cls_name = KNOWN_LOCAL_SPECIES_TAXON.get(sp, "Mammalia")
-        for idx, p in enumerate(img_paths):
-            sp_split = "train" if idx < n_train else "test"
-            sample_id = f"LOCAL-{sp}-{p.stem}"
+
+        # Images: stratified 80/20 Train/Test split
+        img_paths = sorted([p for p in sp_dir.iterdir() if p.is_file() and p.suffix.lower() in img_exts])
+        if img_paths:
+            n_imgs = len(img_paths)
+            if n_imgs == 1:
+                n_train = 1
+            else:
+                n_train = max(1, int(round(0.8 * n_imgs)))
+                if n_train == n_imgs:
+                    n_train = n_imgs - 1
+
+            for idx, p in enumerate(img_paths):
+                sp_split = "train" if idx < n_train else "test"
+                sample_id = f"LOCAL-{sp}-{p.stem}"
+                sid = site_keys[(hash(sample_id) & 0x7FFFFFFF) % len(site_keys)]
+                site_info = MONITORING_SITES[sid]
+                rows.append(
+                    {
+                        "sample_id": sample_id,
+                        "split": sp_split,
+                        "modality": "image",
+                        "species": sp,
+                        "taxon_class": cls_name,
+                        "target_label": sp,
+                        "relative_path": f"dataset/{sp}/{p.name}",
+                        "component_group": sample_id,
+                        "reason": "local curated dataset image (80/20 stratified split)",
+                        "capture_type": "camera_trap_wildlife_photo",
+                        "quality_status": "readable",
+                        "quality_flags": "",
+                        "nilgiris_occurrence_count": int(eco_counts.get(sp, 25)),
+                        "accepted_scientific_name": LOCAL_SCIENTIFIC_NAMES.get(sp, sp),
+                        "site_id": sid,
+                        "site_name": site_info["name"],
+                        "habitat": site_info["habitat"],
+                        "elevation_m": int(site_info["elevation_m"]),
+                        "lat": float(site_info["lat"]),
+                        "lon": float(site_info["lon"]),
+                        "timestamp": "2026-06-15T07:15:00",
+                        "rainfall_mm": round(mean_rain_mm, 1),
+                        "temp_c": round(25.0 - 0.005 * site_info["elevation_m"], 1),
+                    }
+                )
+
+        # Bioacoustic .wav clips: species-level Train / Validation / Test split
+        wav_paths = sorted([p for p in sp_dir.iterdir() if p.is_file() and p.suffix.lower() == ".wav"])
+        if wav_paths:
+            n_wavs = len(wav_paths)
+            if n_wavs >= 4:
+                n_aud_tr = max(2, int(round(0.75 * n_wavs)))
+                n_aud_val = 1
+                if n_aud_tr + n_aud_val >= n_wavs:
+                    n_aud_tr = n_wavs - 2
+            elif n_wavs >= 2:
+                n_aud_tr, n_aud_val = n_wavs - 1, 0
+            else:
+                n_aud_tr, n_aud_val = 1, 0
+
+            for idx, p in enumerate(wav_paths):
+                if idx < n_aud_tr:
+                    sp_split = "train"
+                elif idx < n_aud_tr + n_aud_val:
+                    sp_split = "validation"
+                else:
+                    sp_split = "test"
+                sample_id = f"LOCAL-AUD-{sp}-{p.stem}"
+                sid = site_keys[(hash(sample_id) & 0x7FFFFFFF) % len(site_keys)]
+                site_info = MONITORING_SITES[sid]
+                rows.append(
+                    {
+                        "sample_id": sample_id,
+                        "split": sp_split,
+                        "modality": "audio",
+                        "species": sp,
+                        "taxon_class": cls_name,
+                        "target_label": sp,
+                        "relative_path": f"dataset/{sp}/{p.name}",
+                        "component_group": sample_id,
+                        "reason": "local species bioacoustic clip (train/val/test split)",
+                        "capture_type": "bioacoustic_wav",
+                        "quality_status": "readable",
+                        "quality_flags": "",
+                        "nilgiris_occurrence_count": int(eco_counts.get(sp, 25)),
+                        "accepted_scientific_name": LOCAL_SCIENTIFIC_NAMES.get(sp, sp),
+                        "site_id": sid,
+                        "site_name": site_info["name"],
+                        "habitat": site_info["habitat"],
+                        "elevation_m": int(site_info["elevation_m"]),
+                        "lat": float(site_info["lat"]),
+                        "lon": float(site_info["lon"]),
+                        "timestamp": "2026-06-15T07:15:00",
+                        "rainfall_mm": round(mean_rain_mm, 1),
+                        "temp_c": round(25.0 - 0.005 * site_info["elevation_m"], 1),
+                    }
+                )
+
+    # Strictly hold out dataset/{Leopard,Spotted_Deer} images & .wav clips inside unknown_pool (never in train)
+    for sp in HELDOUT_LOCAL_FOLDERS:
+        sp_dir = DATASET_DIR / sp
+        if not sp_dir.exists():
+            continue
+        media_paths = sorted([p for p in sp_dir.iterdir() if p.is_file() and (p.suffix.lower() in img_exts or p.suffix.lower() == ".wav")])
+        for p in media_paths:
+            mod_type = "audio" if p.suffix.lower() == ".wav" else "image"
+            sample_id = f"HELDOUT-{sp}-AUD-{p.stem}" if mod_type == "audio" else f"HELDOUT-{sp}-{p.stem}"
             sid = site_keys[(hash(sample_id) & 0x7FFFFFFF) % len(site_keys)]
             site_info = MONITORING_SITES[sid]
             rows.append(
                 {
                     "sample_id": sample_id,
-                    "split": sp_split,
-                    "modality": "image",
+                    "split": "unknown_pool",
+                    "modality": mod_type,
                     "species": sp,
-                    "taxon_class": cls_name,
+                    "taxon_class": "Mammalia",
                     "target_label": sp,
                     "relative_path": f"dataset/{sp}/{p.name}",
                     "component_group": sample_id,
-                    "reason": "local curated dataset image (80/20 stratified split)",
-                    "capture_type": "camera_trap_wildlife_photo",
+                    "reason": "strictly held-out unseen species (unknown_pool)",
+                    "capture_type": "bioacoustic_wav" if mod_type == "audio" else "camera_trap_wildlife_photo",
                     "quality_status": "readable",
                     "quality_flags": "",
-                    "nilgiris_occurrence_count": int(eco_counts.get(sp, 25)),
+                    "nilgiris_occurrence_count": int(eco_counts.get(sp, 0)),
                     "accepted_scientific_name": LOCAL_SCIENTIFIC_NAMES.get(sp, sp),
                     "site_id": sid,
                     "site_name": site_info["name"],
@@ -221,45 +312,42 @@ def build_real_catalog() -> pd.DataFrame:
                     "elevation_m": int(site_info["elevation_m"]),
                     "lat": float(site_info["lat"]),
                     "lon": float(site_info["lon"]),
-                    "timestamp": "2026-06-15T07:15:00",
+                    "timestamp": "2026-06-18T18:20:00",
                     "rainfall_mm": round(mean_rain_mm, 1),
                     "temp_c": round(25.0 - 0.005 * site_info["elevation_m"], 1),
                 }
             )
 
-    # Strictly hold out dataset/{Leopard,Spotted_Deer} inside unknown_pool (never in train)
-    for sp in HELDOUT_LOCAL_FOLDERS:
-        sp_dir = DATASET_DIR / sp
-        if not sp_dir.exists():
-            continue
-        img_paths = sorted([p for p in sp_dir.iterdir() if p.is_file() and p.suffix.lower() in img_exts])
-        for p in img_paths:
-            sample_id = f"HELDOUT-{sp}-{p.stem}"
+    # Include dataset/Noise/*.wav inside noise_pool alongside ESC-10 environmental noise controls
+    noise_dir = DATASET_DIR / NOISE_LABEL
+    if noise_dir.exists():
+        for p in sorted([x for x in noise_dir.iterdir() if x.is_file() and x.suffix.lower() == ".wav"]):
+            sample_id = f"LOCAL-NOISE-{p.stem}"
             sid = site_keys[(hash(sample_id) & 0x7FFFFFFF) % len(site_keys)]
             site_info = MONITORING_SITES[sid]
             rows.append(
                 {
                     "sample_id": sample_id,
-                    "split": "unknown_pool",
-                    "modality": "image",
-                    "species": sp,
-                    "taxon_class": "Mammalia",
-                    "target_label": sp,
-                    "relative_path": f"dataset/{sp}/{p.name}",
+                    "split": "noise_pool",
+                    "modality": "audio",
+                    "species": NOISE_LABEL,
+                    "taxon_class": "Noise",
+                    "target_label": NOISE_LABEL,
+                    "relative_path": f"dataset/{NOISE_LABEL}/{p.name}",
                     "component_group": sample_id,
-                    "reason": "strictly held-out unseen species (unknown_pool)",
-                    "capture_type": "camera_trap_wildlife_photo",
+                    "reason": "local environmental noise control (rain/wind/motor)",
+                    "capture_type": "external_environmental_noise",
                     "quality_status": "readable",
                     "quality_flags": "",
-                    "nilgiris_occurrence_count": int(eco_counts.get(sp, 0)),
-                    "accepted_scientific_name": sp,
+                    "nilgiris_occurrence_count": 0,
+                    "accepted_scientific_name": NOISE_LABEL,
                     "site_id": sid,
                     "site_name": site_info["name"],
                     "habitat": site_info["habitat"],
                     "elevation_m": int(site_info["elevation_m"]),
                     "lat": float(site_info["lat"]),
                     "lon": float(site_info["lon"]),
-                    "timestamp": "2026-06-18T18:20:00",
+                    "timestamp": "2026-06-18T18:00:00",
                     "rainfall_mm": round(mean_rain_mm, 1),
                     "temp_c": round(25.0 - 0.005 * site_info["elevation_m"], 1),
                 }
@@ -282,6 +370,29 @@ def preprocess_and_cache(force: bool = True) -> Dict[str, Any]:
     vision = VisionAnalyzer()
     rng = np.random.default_rng(42)
 
+    # Reuse already-extracted 2360-dim vision embeddings & augmentations if matching dim is cached
+    prev_vis: Dict[str, tuple[np.ndarray, float]] = {}
+    prev_aug_vis: Dict[str, List[tuple[np.ndarray, str, str, str]]] = {}
+    if REAL_CACHE_NPZ.exists():
+        try:
+            old = np.load(REAL_CACHE_NPZ, allow_pickle=True)
+            if int(old["vision_embs"].shape[1]) == int(vision.emb_dim):
+                for idx_o, mod_o in enumerate(old["modality"]):
+                    if str(mod_o) == "image":
+                        prev_vis[str(old["sample_id"][idx_o])] = (old["vision_embs"][idx_o], float(old["vis_qualities"][idx_o]))
+                for idx_a, grp_o in enumerate(old["aug_vision_groups"]):
+                    prev_aug_vis.setdefault(str(grp_o), []).append(
+                        (
+                            old["aug_vision_embs"][idx_a],
+                            str(old["aug_vision_species"][idx_a]),
+                            str(old["aug_vision_taxon"][idx_a]),
+                            str(old["aug_vision_target"][idx_a]),
+                        )
+                    )
+        except Exception:
+            prev_vis.clear()
+            prev_aug_vis.clear()
+
     n = len(df)
     a_embs = np.zeros((n, 96), dtype=np.float32)
     v_embs = np.zeros((n, vision.emb_dim), dtype=np.float32)
@@ -301,10 +412,11 @@ def preprocess_and_cache(force: bool = True) -> Dict[str, Any]:
     aug_v_groups: List[str] = []
 
     noise_df = df[df["split"] == "noise_pool"].copy()
-    noise_df["esc_cls"] = noise_df["sample_id"].str.extract(r"-(\d+)\.wav$")[0].fillna("0")
+    noise_df["esc_cls"] = noise_df["sample_id"].str.extract(r"-(\d+)\.wav$")[0].fillna("LOCAL_NOISE")
     noise_train_set = set()
-    for _, grp in noise_df.groupby("esc_cls"):
-        noise_train_set.update(grp.index.tolist()[:3])
+    for cls_key, grp in noise_df.groupby("esc_cls"):
+        k_tr = max(1, int(round(0.6 * len(grp)))) if cls_key == "LOCAL_NOISE" else 3
+        noise_train_set.update(grp.index.tolist()[:k_tr])
 
     for i, row in df.iterrows():
         fpath = BASE_DIR / str(row["relative_path"])
@@ -338,6 +450,19 @@ def preprocess_and_cache(force: bool = True) -> Dict[str, Any]:
                     aug_a_groups.append(sid)
 
         elif mod == "image":
+            if sid in prev_vis:
+                emb, q_val = prev_vis[sid]
+                v_embs[i] = emb
+                vis_qual[i] = q_val
+                if split_name == "train" and sid in prev_aug_vis:
+                    for e_a, sp_a, tx_a, tg_a in prev_aug_vis[sid]:
+                        aug_v_embs.append(e_a)
+                        aug_v_species.append(sp_a)
+                        aug_v_taxon.append(tx_a)
+                        aug_v_target.append(tg_a)
+                        aug_v_groups.append(sid)
+                    continue
+
             v_res = vision.analyze(fpath, save_gradcam=False)
             emb = np.asarray(v_res["embedding"], dtype=np.float32)
             v_embs[i] = emb

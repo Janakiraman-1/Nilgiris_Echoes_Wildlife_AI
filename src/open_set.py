@@ -135,6 +135,18 @@ def route_observation(
     p_vision_tax = _rollup_taxon_probs(vision_res.get("species_probs", {}), taxon_classes, target_to_taxon) if vision_avail else None
     p_meta_tax = _rollup_taxon_probs(meta_prior, taxon_classes, target_to_taxon) if meta_prior else None
 
+    js_div = 0.0
+    modality_disagreement = False
+    if p_audio_tax is not None and p_vision_tax is not None:
+        js_div = _js_divergence(p_audio_tax, p_vision_tax)
+        a_top_raw = str(audio_res.get("top_species") or "")
+        v_top_raw = str(vision_res.get("top_species") or "")
+        a_tax_top = target_to_taxon.get(a_top_raw, a_top_raw)
+        v_tax_top = target_to_taxon.get(v_top_raw, v_top_raw)
+        both_fine_species = (a_top_raw != a_tax_top) and (v_top_raw != v_tax_top)
+        if (a_tax_top and v_tax_top and a_tax_top != v_tax_top) or (both_fine_species and a_top_raw != v_top_raw):
+            modality_disagreement = True
+
     if audio_avail and not vision_avail:
         p_native = _normalize_probs(audio_res.get("species_probs", {}), audio_classes)
         best_native = int(np.argmax(p_native))
@@ -163,21 +175,33 @@ def route_observation(
         best_idx = int(np.argmax(fused_p))
         top_taxon = taxon_classes[best_idx]
 
-        # Choose fine-grained visual species when its taxonomic class agrees with the fused taxon
+        # Choose fine-grained visual/audio species when its taxonomic class agrees with the fused taxon
         p_vis_nat = _normalize_probs(vision_res.get("species_probs", {}), vision_classes) if vision_avail else None
         p_aud_nat = _normalize_probs(audio_res.get("species_probs", {}), audio_classes) if audio_avail else None
         vis_best = vision_classes[int(np.argmax(p_vis_nat))] if p_vis_nat is not None else None
         aud_best = audio_classes[int(np.argmax(p_aud_nat))] if p_aud_nat is not None else None
         if vis_best and target_to_taxon.get(vis_best, vis_best) == top_taxon and vis_best != top_taxon:
             top_target = vis_best
+        elif aud_best and target_to_taxon.get(aud_best, aud_best) == top_taxon and aud_best != top_taxon:
+            top_target = aud_best
         elif vis_best is not None and (p_aud_nat is None or weights["vision"] >= weights["audio"]):
             top_target = vis_best
         elif aud_best is not None:
             top_target = aud_best
         else:
             top_target = top_taxon
-        fused_conf = float(fused_p[best_idx])
-        fused_entropy = _shannon_entropy_norm(fused_p)
+
+        v_conf_nat = float(np.max(p_vis_nat)) if p_vis_nat is not None else float(fused_p[best_idx])
+        a_conf_nat = float(np.max(p_aud_nat)) if p_aud_nat is not None else float(fused_p[best_idx])
+        w_active = (weights["vision"] if vision_avail else 0.0) + (weights["audio"] if audio_avail else 0.0)
+        species_conf = (
+            ((weights["vision"] * v_conf_nat if vision_avail else 0.0) + (weights["audio"] * a_conf_nat if audio_avail else 0.0))
+            / w_active
+            if w_active > 1e-8
+            else float(fused_p[best_idx])
+        )
+        fused_conf = float(species_conf if (top_target != top_taxon and not modality_disagreement) else fused_p[best_idx])
+        fused_entropy = _shannon_entropy_norm(p_vis_nat if (p_vis_nat is not None and top_target == vis_best) else fused_p)
 
     # Projection & similarity against known prototypes (dynamic vision dimension supports 2360-dim features)
     v_dim_raw = int(open_set_model.get("vision_raw_dim", len(vision_res.get("embedding", [])) or 2360))
@@ -226,15 +250,6 @@ def route_observation(
     vis_animal = float(vision_res.get("visual_animal_score", 0.0)) if vision_avail else 0.0
     env_noise_score = float(audio_res.get("env_noise_score", 1.0 - bio_score)) if audio_avail else 0.5
 
-    js_div = 0.0
-    modality_disagreement = False
-    if p_audio_tax is not None and p_vision_tax is not None:
-        js_div = _js_divergence(p_audio_tax, p_vision_tax)
-        a_tax_top = target_to_taxon.get(str(audio_res.get("top_species")), str(audio_res.get("top_species")))
-        v_tax_top = target_to_taxon.get(str(vision_res.get("top_species")), str(vision_res.get("top_species")))
-        if a_tax_top and v_tax_top and a_tax_top != v_tax_top:
-            modality_disagreement = True
-
     low_vis = bool(vision_res.get("low_visibility", False)) if vision_avail else False
 
     th = open_set_model.get("thresholds", {})
@@ -276,6 +291,12 @@ def route_observation(
     is_audio_noise = audio_avail and bio_score < bio_gate
     is_vision_empty = (not vision_avail) or (vis_animal < 0.45) or low_vis
 
+    both_uncertain = False
+    if p_audio_tax is not None and p_vision_tax is not None:
+        v_max_c = float(np.max(_normalize_probs(vision_res.get("species_probs", {}), vision_classes)))
+        a_max_c = float(np.max(_normalize_probs(audio_res.get("species_probs", {}), audio_classes)))
+        both_uncertain = (v_max_c < vision_conf_gate) and (a_max_c < audio_conf_gate)
+
     if is_audio_noise and is_vision_empty:
         route = ROUTE_NOISE
         predicted_label = "Environmental Noise"
@@ -288,7 +309,7 @@ def route_observation(
         predicted_label = "Empty / Environmental Frame"
         decision_reason = "No biological subject detected in frame."
     elif (
-        (audio_avail and vision_avail and modality_disagreement and (low_vis or js_div >= 0.28))
+        (audio_avail and vision_avail and modality_disagreement and not both_uncertain and (low_vis or js_div >= 0.28))
         or (low_vis and vision_avail and not audio_avail)
     ):
         route = ROUTE_AMBIGUOUS
@@ -302,11 +323,12 @@ def route_observation(
     else:
         has_bio = (bio_score >= bio_gate) or (vis_animal >= 0.45 and not low_vis)
         if audio_avail and not vision_avail:
-            is_unknown = (fused_conf < audio_conf_gate) and (audio_sim < audio_sim_gate)
+            is_unknown = ((fused_conf < audio_conf_gate) and (audio_sim < audio_sim_gate)) or (fused_conf < 0.52) or (fused_entropy > 0.52)
         elif vision_avail and not audio_avail:
             is_unknown = (fused_conf < vision_conf_gate) or (vision_sim < vision_sim_gate) or (fused_entropy > 0.35)
         else:
-            is_unknown = (fused_conf < min(audio_conf_gate, vision_conf_gate)) or (fused_sim < sim_known_gate)
+            multimodal_conf = species_conf if "species_conf" in locals() else fused_conf
+            is_unknown = (multimodal_conf < min(audio_conf_gate, vision_conf_gate)) or (fused_sim < sim_known_gate) or (fused_entropy > 0.38)
 
         if is_unknown and has_bio:
             route = ROUTE_UNKNOWN

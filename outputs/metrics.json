@@ -1,34 +1,34 @@
 {
   "dataset": "EcoDiscover-X Real Nilgiris Snapshot (GBIF + ESC-10 + SOI GeoJSON + IMD)",
   "headline_metrics": {
-    "known_species_accuracy": 0.9286,
-    "known_macro_f1": 0.8571,
-    "unknown_detection_auroc": 0.8333,
-    "unknown_detection_f1": 0.7368,
-    "noise_rejection_rate": 1.0,
-    "unknown_cluster_silhouette": 0.5745,
-    "unknown_cluster_ari": 0.8591,
-    "n_discovered_clusters": 3
+    "known_species_accuracy": 0.9231,
+    "known_macro_f1": 0.836,
+    "unknown_detection_auroc": 0.9394,
+    "unknown_detection_f1": 0.8923,
+    "noise_rejection_rate": 0.9286,
+    "unknown_cluster_silhouette": 0.6958,
+    "unknown_cluster_ari": 0.6096,
+    "n_discovered_clusters": 4
   },
   "ablation_table": [
     {
       "mode": "audio_only",
       "blur_stress": false,
-      "known_accuracy": 0.75,
-      "known_macro_f1": 0.4286,
+      "known_accuracy": 0.875,
+      "known_macro_f1": 0.8083,
       "unknown_auroc": null,
-      "unknown_f1": null,
-      "noise_rejection_rate": 1.0,
-      "n_known_test": 4,
-      "n_unknown_heldout": 0,
-      "n_noise_test": 8
+      "unknown_f1": 0.9565,
+      "noise_rejection_rate": 0.9286,
+      "n_known_test": 16,
+      "n_unknown_heldout": 24,
+      "n_noise_test": 14
     },
     {
       "mode": "vision_only",
       "blur_stress": false,
       "known_accuracy": 1.0,
       "known_macro_f1": 1.0,
-      "unknown_auroc": 0.8333,
+      "unknown_auroc": 0.8556,
       "unknown_f1": 0.7368,
       "noise_rejection_rate": null,
       "n_known_test": 10,
@@ -38,38 +38,38 @@
     {
       "mode": "equal_fusion",
       "blur_stress": false,
-      "known_accuracy": 0.9286,
-      "known_macro_f1": 0.8571,
-      "unknown_auroc": 0.8333,
-      "unknown_f1": 0.7368,
-      "noise_rejection_rate": 1.0,
-      "n_known_test": 14,
-      "n_unknown_heldout": 9,
-      "n_noise_test": 8
+      "known_accuracy": 0.9231,
+      "known_macro_f1": 0.836,
+      "unknown_auroc": 0.9394,
+      "unknown_f1": 0.8923,
+      "noise_rejection_rate": 0.9286,
+      "n_known_test": 26,
+      "n_unknown_heldout": 33,
+      "n_noise_test": 14
     },
     {
       "mode": "dynamic_fusion",
       "blur_stress": false,
-      "known_accuracy": 0.9286,
-      "known_macro_f1": 0.8571,
-      "unknown_auroc": 0.8333,
-      "unknown_f1": 0.7368,
-      "noise_rejection_rate": 1.0,
-      "n_known_test": 14,
-      "n_unknown_heldout": 9,
-      "n_noise_test": 8
+      "known_accuracy": 0.9231,
+      "known_macro_f1": 0.836,
+      "unknown_auroc": 0.9394,
+      "unknown_f1": 0.8923,
+      "noise_rejection_rate": 0.9286,
+      "n_known_test": 26,
+      "n_unknown_heldout": 33,
+      "n_noise_test": 14
     },
     {
       "mode": "dynamic_fusion",
       "blur_stress": true,
-      "known_accuracy": 0.2143,
-      "known_macro_f1": 0.0779,
-      "unknown_auroc": 0.7889,
-      "unknown_f1": 0.0,
-      "noise_rejection_rate": 1.0,
-      "n_known_test": 14,
-      "n_unknown_heldout": 9,
-      "n_noise_test": 8
+      "known_accuracy": 0.5385,
+      "known_macro_f1": 0.4283,
+      "unknown_auroc": 0.6848,
+      "unknown_f1": 0.8,
+      "noise_rejection_rate": 0.9286,
+      "n_known_test": 26,
+      "n_unknown_heldout": 33,
+      "n_noise_test": 14
     }
   ],
   "golden_scenarios_verification": [
@@ -97,7 +97,7 @@
       "expected_route": "Unknown Biological Pattern",
       "predicted_route": "Unknown Biological Pattern",
       "predicted_label": "Unknown Biological Pattern",
-      "priority_score": 88.05,
+      "priority_score": 88.79,
       "passed": true
     },
     {
@@ -106,7 +106,7 @@
       "expected_route": "Ambiguous / Low-Confidence",
       "predicted_route": "Ambiguous / Low-Confidence",
       "predicted_label": "Review Needed (Aves vs Amphibia)",
-      "priority_score": 42.0,
+      "priority_score": 63.78,
       "passed": true
     }
   ],
@@ -116,11 +116,11 @@
   },
   "thresholds": {
     "bio_gate": 0.48,
-    "audio_conf_gate": 0.52,
+    "audio_conf_gate": 0.78,
     "vision_conf_gate": 0.885,
-    "audio_sim_gate": 0.55,
+    "audio_sim_gate": 0.8,
     "vision_sim_gate": 0.888,
-    "sim_known_gate": 0.58,
+    "sim_known_gate": 0.8,
     "conf_known_gate": 0.55
   }
 }

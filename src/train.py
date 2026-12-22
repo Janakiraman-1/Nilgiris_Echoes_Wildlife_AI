@@ -217,6 +217,14 @@ def train_and_calibrate(force_extract: bool = False) -> Dict[str, Any]:
     bio_noise_p90 = float(np.percentile(blended_oof[y_tr_bin == 0], 90))
     bio_gate = round(float(np.clip(0.5 * (bio_wild_p15 + bio_noise_p90), 0.34, 0.48)), 4)
 
+    # Calibrate audio open-set gates strictly from train centroids (no unknown_pool leakage)
+    tr_a_probs = predict_probs_with_bundle(audio_head, a_embs[tr_aud_mask])
+    tr_a_confs = np.max(tr_a_probs, axis=1)
+    tr_a_proj = project_with_bundle(a_proj_bundle, a_embs[tr_aud_mask])
+    tr_a_sims = np.array([max(np.dot(vec, c) for c in audio_centroids.values()) for vec in tr_a_proj])
+    audio_conf_gate = round(float(np.clip(np.percentile(tr_a_confs, 10) - 0.14, 0.52, 0.78)), 4)
+    audio_sim_gate = round(float(np.clip(np.percentile(tr_a_sims, 10) - 0.08, 0.56, 0.80)), 4)
+
     # Calibrate open-set vision gates from train OOF/centroid floor + validation without unknown_pool leakage
     tr_v_probs = predict_probs_with_bundle(vision_head, v_embs[tr_img_mask])
     tr_v_confs = np.max(tr_v_probs, axis=1)
@@ -252,11 +260,11 @@ def train_and_calibrate(force_extract: bool = False) -> Dict[str, Any]:
         "temperatures": {"audio": audio_head["temperature"], "vision": vision_head["temperature"]},
         "thresholds": {
             "bio_gate": bio_gate,
-            "audio_conf_gate": 0.52,
+            "audio_conf_gate": audio_conf_gate,
             "vision_conf_gate": vision_conf_gate,
-            "audio_sim_gate": 0.55,
+            "audio_sim_gate": audio_sim_gate,
             "vision_sim_gate": vision_sim_gate,
-            "sim_known_gate": 0.58,
+            "sim_known_gate": round(min(vision_sim_gate, audio_sim_gate), 4),
             "conf_known_gate": 0.55,
         },
     }
@@ -362,12 +370,13 @@ def seed_dashboard_store(df: pd.DataFrame) -> int:
     pipe = NilgirisPipeline()
     pipe.store.clear_all()
 
-    # Include test, validation, unknown_pool, held-out noise_pool test rows, and a few review_pool samples
+    # Include test, validation, unknown_pool, and held-out noise_pool test rows
     noise_df = df[df["split"] == "noise_pool"].copy()
-    noise_df["esc_cls"] = noise_df["sample_id"].str.extract(r"-(\d+)\.wav$")[0].fillna("0")
+    noise_df["esc_cls"] = noise_df["sample_id"].str.extract(r"-(\d+)\.wav$")[0].fillna("LOCAL_NOISE")
     noise_test_ids = set()
-    for _, grp in noise_df.groupby("esc_cls"):
-        noise_test_ids.update(grp["sample_id"].tolist()[3:])
+    for cls_key, grp in noise_df.groupby("esc_cls"):
+        k_tr = max(1, int(round(0.6 * len(grp)))) if cls_key == "LOCAL_NOISE" else 3
+        noise_test_ids.update(grp["sample_id"].tolist()[k_tr:])
 
     subset = df[
         df["split"].isin(["test", "validation", "unknown_pool"])
