@@ -93,6 +93,8 @@ def _fit_single_metric_run(
     best_state = copy.deepcopy(model.state_dict())
     best_score = -1.0
     best_epoch = 1
+    no_improve = 0
+    patience = 12
     history: List[Dict[str, float]] = []
 
     for epoch in range(1, n_epochs + 1):
@@ -124,10 +126,13 @@ def _fit_single_metric_run(
                 v_acc = tr_acc
                 score = tr_acc - 0.05 * v_loss
 
-        if score >= best_score:
+        if score > best_score + 1e-4:
             best_score = score
             best_epoch = epoch
             best_state = copy.deepcopy(model.state_dict())
+            no_improve = 0
+        else:
+            no_improve += 1
 
         if epoch in (1, 20, 40, 60, n_epochs):
             history.append(
@@ -138,6 +143,8 @@ def _fit_single_metric_run(
                     "val_acc": round(v_acc, 4),
                 }
             )
+        if has_val and no_improve >= patience and epoch >= 20:
+            break
 
     model.load_state_dict(best_state)
     model.eval()
@@ -175,7 +182,7 @@ def train_iterative_modality_head(
         uniq_y = y_idx[uniq_first_idx]
         min_grp = int(np.min(np.bincount(uniq_y, minlength=len(classes))))
         if min_grp >= 2:
-            n_splits = min(4, min_grp)
+            n_splits = min(5, min_grp)
             skf = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=seed)
             fold_pairs = []
             for g_tr, g_va in skf.split(uniq_groups, uniq_y):
@@ -193,11 +200,11 @@ def train_iterative_modality_head(
         skf = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=seed)
         fold_pairs = list(skf.split(X_scaled, y_idx))
 
-    # Round 1: CV grid search over PyTorch MetricProjectionNet configs
+    # Round 1: CV grid search over PyTorch MetricProjectionNet configs (with dropout=0.30 & weight_decay=0.02)
     metric_configs = [
-        {"hidden_dim": 128, "proj_dim": 64, "lr": 4e-3, "weight_decay": 1e-2, "dropout": 0.15},
+        {"hidden_dim": 128, "proj_dim": 64, "lr": 3e-3, "weight_decay": 2e-2, "dropout": 0.30},
         {"hidden_dim": 192, "proj_dim": 64, "lr": 3e-3, "weight_decay": 2e-2, "dropout": 0.25},
-        {"hidden_dim": 96, "proj_dim": 48, "lr": 5e-3, "weight_decay": 5e-3, "dropout": 0.10},
+        {"hidden_dim": 128, "proj_dim": 64, "lr": 4e-3, "weight_decay": 1e-2, "dropout": 0.20},
     ]
     best_cfg = metric_configs[0]
     best_cv_acc = -1.0
@@ -246,10 +253,10 @@ def train_iterative_modality_head(
         f"trained {max(60, best_cv_epoch + 15)} epochs -> final train_acc={final_info['history'][-1]['train_acc']:.4f}"
     )
 
-    # Round 2: CV grid search over Sklearn Ensemble (LR + MLP + RBF-SVC)
+    # Round 2: 5-fold CV grid search over Sklearn Ensemble (LR + MLP + RBF-SVC with C & gamma)
     best_alpha = 0.5
     best_lr_acc = -1.0
-    for alpha in [0.1, 0.25, 0.5, 1.0, 2.0]:
+    for alpha in [0.1, 0.25, 0.5, 1.0, 2.5]:
         accs = []
         for tr_i, va_i in fold_pairs:
             clf = LogisticRegression(alpha=alpha, class_weight="balanced", max_iter=1000, random_state=seed)
@@ -259,29 +266,32 @@ def train_iterative_modality_head(
             best_lr_acc = float(np.mean(accs))
             best_alpha = alpha
 
-    best_svc_c = 2.0
+    best_svc_c = 1.0
+    best_svc_gamma = "scale"
     best_svc_acc = -1.0
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        for c_val in [1.0, 2.5, 5.0]:
-            accs = []
-            for tr_i, va_i in fold_pairs:
-                clf = SVC(C=c_val, kernel="rbf", class_weight="balanced", probability=True, random_state=seed)
-                clf.fit(X_scaled[tr_i], y_labels[tr_i])
-                accs.append(float((clf.predict(X_scaled[va_i]) == y_labels[va_i]).mean()))
-            if float(np.mean(accs)) > best_svc_acc:
-                best_svc_acc = float(np.mean(accs))
-                best_svc_c = c_val
+        for c_val in [0.1, 0.5, 1.0, 2.5, 5.0]:
+            for g_val in ["scale", "auto"]:
+                accs = []
+                for tr_i, va_i in fold_pairs:
+                    clf = SVC(C=c_val, gamma=g_val, kernel="rbf", class_weight="balanced", probability=True, random_state=seed)
+                    clf.fit(X_scaled[tr_i], y_labels[tr_i])
+                    accs.append(float((clf.predict(X_scaled[va_i]) == y_labels[va_i]).mean()))
+                if float(np.mean(accs)) > best_svc_acc:
+                    best_svc_acc = float(np.mean(accs))
+                    best_svc_c = c_val
+                    best_svc_gamma = g_val
 
     lr_clf = LogisticRegression(alpha=best_alpha, class_weight="balanced", max_iter=1200, random_state=seed)
     lr_clf.fit(X_scaled, y_labels)
 
     mlp_clf = MLPClassifier(
         hidden_layer_sizes=(192, 64),
-        alpha=0.01,
+        alpha=0.02,
         max_iter=600,
         early_stopping=True,
-        n_iter_no_change=20,
+        n_iter_no_change=12,
         random_state=seed,
     )
     mlp_clf.fit(X_scaled, y_labels)
@@ -291,8 +301,8 @@ def train_iterative_modality_head(
         ensemble_clf = VotingClassifier(
             estimators=[
                 ("lr", LogisticRegression(alpha=best_alpha, class_weight="balanced", max_iter=1200, random_state=seed)),
-                ("mlp", MLPClassifier(hidden_layer_sizes=(192, 64), alpha=0.01, max_iter=600, random_state=seed)),
-                ("svc", SVC(C=best_svc_c, kernel="rbf", class_weight="balanced", probability=True, random_state=seed)),
+                ("mlp", MLPClassifier(hidden_layer_sizes=(192, 64), alpha=0.02, max_iter=600, early_stopping=True, n_iter_no_change=12, random_state=seed)),
+                ("svc", SVC(C=best_svc_c, gamma=best_svc_gamma, kernel="rbf", class_weight="balanced", probability=True, random_state=seed)),
             ],
             voting="soft",
             weights=[1.0, 1.2, 1.1],

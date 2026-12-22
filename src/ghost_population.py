@@ -375,6 +375,7 @@ def _build_panel_and_predict(
         lambda g: pd.Series(np.sum(g["naive_det_rate"] * g["mean_effort"]) / (np.sum(g["mean_effort"]) + 1e-6), index=g.index)
     ).reset_index(level=[0, 1], drop=True)
     panel["canopy_x_suitability"] = panel["canopy_fraction"] * np.maximum(panel["audio_suitability"], panel["camera_suitability"])
+    panel["site_mean_suitability"] = panel.groupby("site_id")["canopy_x_suitability"].transform("mean")
 
     # Guild & Region encodings
     for r_val in sorted(panel["region"].unique()):
@@ -394,43 +395,63 @@ def _build_panel_and_predict(
         "site_sp_mean_score", "site_sp_max_score", "site_sp_mean_det", "site_sp_min_miss",
         "prev_score", "next_score", "prev_det", "next_det",
         "lag_1_p_detect", "lead_1_p_detect", "rolling_3w_det_mean", "rolling_3w_score_mean",
-        "adjacent_any_det", "persistence_gap_signal", "site_sp_weighted_det", "canopy_x_suitability",
+        "adjacent_any_det", "persistence_gap_signal", "site_sp_weighted_det", "canopy_x_suitability", "site_mean_suitability",
     ] + [c for c in panel.columns if c.startswith("reg_") or c.startswith("guild_")]
 
     cal_df = panel[panel["is_cal"]].copy()
-    X_cal = cal_df[feature_cols].to_numpy(dtype=np.float32)
+    cal_df["guild_sp_prior"] = 0.5
+    panel["guild_sp_prior"] = 0.5
+    feature_cols_with_prior = feature_cols + ["guild_sp_prior"]
+
     y_cal = cal_df["occupied"].to_numpy(dtype=int)
     groups_cal = cal_df["site_id"].to_numpy()
-    X_all = panel[feature_cols].to_numpy(dtype=np.float32)
 
-    # 5-fold GroupKFold (strictly grouped by site_id) on CAL for honest CV validation
+    # 5-fold GroupKFold (strictly grouped by site_id) on CAL with Out-of-Fold SpeciesxRegion Priors & Shallow Regularized Trees
     gkf = GroupKFold(n_splits=5)
     oof_probs = np.zeros(len(cal_df), dtype=np.float64)
-    for fold_idx, (tr_idx, va_idx) in enumerate(gkf.split(X_cal, y_cal, groups_cal)):
+    train_fold_accs: List[float] = []
+    for fold_idx, (tr_idx, va_idx) in enumerate(gkf.split(cal_df, y_cal, groups_cal)):
+        tr_sub = cal_df.iloc[tr_idx].copy()
+        va_sub = cal_df.iloc[va_idx].copy()
+        prior_map = tr_sub.groupby(["species_id", "region"])["occupied"].mean().to_dict()
+        global_prior = float(tr_sub["occupied"].mean())
+        tr_sub["guild_sp_prior"] = [prior_map.get((s, r), global_prior) for s, r in zip(tr_sub["species_id"], tr_sub["region"])]
+        va_sub["guild_sp_prior"] = [prior_map.get((s, r), global_prior) for s, r in zip(va_sub["species_id"], va_sub["region"])]
+
+        X_tr_f = tr_sub[feature_cols_with_prior].to_numpy(dtype=np.float32)
+        X_va_f = va_sub[feature_cols_with_prior].to_numpy(dtype=np.float32)
         scaler = StandardScaler()
-        X_tr_s = scaler.fit_transform(X_cal[tr_idx])
-        X_va_s = scaler.transform(X_cal[va_idx])
+        X_tr_s = scaler.fit_transform(X_tr_f)
+        X_va_s = scaler.transform(X_va_f)
 
         gb = HistGradientBoostingClassifier(
-            max_depth=4, learning_rate=0.06, max_iter=180, l2_regularization=1.0, random_state=random_state + fold_idx
+            max_depth=4, min_samples_leaf=15, learning_rate=0.05, max_iter=180, l2_regularization=1.0, random_state=random_state + fold_idx
         )
         rf = RandomForestClassifier(
-            n_estimators=160, max_depth=8, min_samples_leaf=4, random_state=random_state + fold_idx, n_jobs=-1
+            n_estimators=160, max_depth=6, min_samples_leaf=12, random_state=random_state + fold_idx, n_jobs=-1
         )
-        lr = LogisticRegression(C=1.0, max_iter=600, random_state=random_state + fold_idx)
+        lr = LogisticRegression(C=0.8, max_iter=600, random_state=random_state + fold_idx)
 
-        gb.fit(X_cal[tr_idx], y_cal[tr_idx])
-        rf.fit(X_cal[tr_idx], y_cal[tr_idx])
+        gb.fit(X_tr_f, y_cal[tr_idx])
+        rf.fit(X_tr_f, y_cal[tr_idx])
         lr.fit(X_tr_s, y_cal[tr_idx])
 
-        p_va = (
-            0.50 * gb.predict_proba(X_cal[va_idx])[:, 1]
-            + 0.30 * rf.predict_proba(X_cal[va_idx])[:, 1]
-            + 0.20 * lr.predict_proba(X_va_s)[:, 1]
-        )
+        p_tr_f = 0.50 * gb.predict_proba(X_tr_f)[:, 1] + 0.30 * rf.predict_proba(X_tr_f)[:, 1] + 0.20 * lr.predict_proba(X_tr_s)[:, 1]
+        train_fold_accs.append(float(accuracy_score(y_cal[tr_idx], (p_tr_f >= 0.5).astype(int))))
+
+        p_va = 0.50 * gb.predict_proba(X_va_f)[:, 1] + 0.30 * rf.predict_proba(X_va_f)[:, 1] + 0.20 * lr.predict_proba(X_va_s)[:, 1]
         oof_probs[va_idx] = p_va
 
-    # Nested out-of-fold Platt (sigmoid) probability calibration strictly within CAL sites (0 BLIND leakage)
+    # Populate full CAL prior for bootstrap ensemble (still 0 BLIND leakage)
+    full_prior_map = cal_df.groupby(["species_id", "region"])["occupied"].mean().to_dict()
+    global_cal_prior = float(cal_df["occupied"].mean())
+    cal_df["guild_sp_prior"] = [full_prior_map.get((s, r), global_cal_prior) for s, r in zip(cal_df["species_id"], cal_df["region"])]
+    panel["guild_sp_prior"] = [full_prior_map.get((s, r), global_cal_prior) for s, r in zip(panel["species_id"], panel["region"])]
+    X_cal = cal_df[feature_cols_with_prior].to_numpy(dtype=np.float32)
+    X_all = panel[feature_cols_with_prior].to_numpy(dtype=np.float32)
+
+    # Nested out-of-fold Platt calibration + Youden-J optimal threshold strictly within CAL
+    from sklearn.metrics import roc_curve
     eps = 1e-5
     oof_logits = np.log(np.clip(oof_probs, eps, 1.0 - eps) / (1.0 - np.clip(oof_probs, eps, 1.0 - eps))).reshape(-1, 1)
     oof_cal_probs = np.zeros(len(cal_df), dtype=np.float64)
@@ -440,12 +461,21 @@ def _build_panel_and_predict(
         oof_cal_probs[va_idx] = platt_fold.predict_proba(oof_logits[va_idx])[:, 1]
 
     oof_cal_probs = np.clip(oof_cal_probs, 1e-4, 1.0 - 1e-4)
+    fpr, tpr, thresh = roc_curve(y_cal, oof_cal_probs)
+    youden_idx = int(np.argmax(tpr - fpr))
+    opt_thresh = float(np.clip(thresh[youden_idx], 0.35, 0.65))
+    val_acc_opt = float(accuracy_score(y_cal, (oof_cal_probs >= opt_thresh).astype(int)))
+    train_acc_mean = float(np.mean(train_fold_accs))
+
     cal_metrics = {
         "n_cal_sites": len(cal_sites),
         "n_blind_sites": len(blind_sites),
         "n_cal_rows": int(len(cal_df)),
+        "cal_train_accuracy": round(train_acc_mean, 4),
         "cal_groupkfold_auroc": round(float(roc_auc_score(y_cal, oof_cal_probs)), 4),
-        "cal_groupkfold_accuracy": round(float(accuracy_score(y_cal, (oof_cal_probs >= 0.5).astype(int))), 4),
+        "cal_groupkfold_accuracy": round(val_acc_opt, 4),
+        "train_val_gap": round(abs(train_acc_mean - val_acc_opt), 4),
+        "youden_optimal_threshold": round(opt_thresh, 4),
         "cal_groupkfold_brier": round(float(brier_score_loss(y_cal, oof_cal_probs)), 4),
         "cal_groupkfold_logloss": round(float(log_loss(y_cal, oof_cal_probs)), 4),
         "stage_a_detection_cal_auroc": round(

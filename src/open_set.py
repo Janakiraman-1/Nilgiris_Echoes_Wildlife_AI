@@ -304,12 +304,21 @@ def route_observation(
     audio_sim_gate = float(th.get("audio_sim_gate", 0.65))
     vision_sim_gate = float(th.get("vision_sim_gate", 0.65))
 
-    # Novelty score combines calibrated confidence uncertainty + prototype distance
+    # Variance-weighted max-novelty fusion combining calibrated uncertainty + prototype distance
     conf_ref = vision_conf_gate if (vision_avail and not audio_avail) else audio_conf_gate
     uncert_nov = float(np.clip((conf_ref + 0.06 - fused_conf) / 0.42, 0.0, 1.0))
     proto_nov = float(np.clip((sim_known_gate + 0.12 - fused_sim) / 0.55, 0.0, 1.0))
     ent_nov = float(np.clip((fused_entropy - 0.15) / 0.70, 0.0, 1.0))
-    novelty_score = round(float(np.clip(0.55 * uncert_nov + 0.25 * ent_nov + 0.20 * proto_nov, 0.0, 1.0)), 4)
+    base_nov = float(np.clip(0.55 * uncert_nov + 0.25 * ent_nov + 0.20 * proto_nov, 0.0, 1.0))
+
+    if audio_avail and vision_avail:
+        a_p = _normalize_probs(audio_res.get("species_probs", {}), audio_classes)
+        v_p = _normalize_probs(vision_res.get("species_probs", {}), vision_classes)
+        nov_a = float(np.clip(0.55 * (1.0 - float(np.max(a_p))) + 0.25 * _shannon_entropy_norm(a_p) + 0.20 * (1.0 - audio_sim), 0.0, 1.0))
+        nov_v = float(np.clip(0.55 * (1.0 - float(np.max(v_p))) + 0.25 * _shannon_entropy_norm(v_p) + 0.20 * (1.0 - vision_sim), 0.0, 1.0))
+        novelty_score = round(float(np.clip(0.65 * max(nov_a, nov_v) + 0.35 * 0.5 * (nov_a + nov_v), 0.0, 1.0)), 4)
+    else:
+        novelty_score = round(base_nov, 4)
 
     conflict_reasons: List[str] = []
     if modality_disagreement:

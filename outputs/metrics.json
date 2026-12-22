@@ -3,12 +3,12 @@
   "headline_metrics": {
     "known_species_accuracy": 1.0,
     "known_macro_f1": 1.0,
-    "unknown_detection_auroc": 0.9015,
-    "unknown_detection_f1": 0.9275,
+    "unknown_detection_auroc": 0.9424,
+    "unknown_detection_f1": 0.9565,
     "noise_rejection_rate": 0.9286,
-    "unknown_cluster_silhouette": 0.6762,
-    "unknown_cluster_ari": 0.3503,
-    "n_discovered_clusters": 5
+    "unknown_cluster_silhouette": 0.6491,
+    "unknown_cluster_ari": 0.3792,
+    "n_discovered_clusters": 4
   },
   "ablation_table": [
     {
@@ -28,8 +28,8 @@
       "blur_stress": false,
       "known_accuracy": 1.0,
       "known_macro_f1": 1.0,
-      "unknown_auroc": 0.8611,
-      "unknown_f1": 0.7619,
+      "unknown_auroc": 0.9444,
+      "unknown_f1": 0.8571,
       "noise_rejection_rate": null,
       "n_known_test": 10,
       "n_unknown_heldout": 9,
@@ -40,8 +40,8 @@
       "blur_stress": false,
       "known_accuracy": 1.0,
       "known_macro_f1": 1.0,
-      "unknown_auroc": 0.9015,
-      "unknown_f1": 0.9275,
+      "unknown_auroc": 0.9424,
+      "unknown_f1": 0.9565,
       "noise_rejection_rate": 0.9286,
       "n_known_test": 26,
       "n_unknown_heldout": 33,
@@ -52,8 +52,8 @@
       "blur_stress": false,
       "known_accuracy": 1.0,
       "known_macro_f1": 1.0,
-      "unknown_auroc": 0.9015,
-      "unknown_f1": 0.9275,
+      "unknown_auroc": 0.9424,
+      "unknown_f1": 0.9565,
       "noise_rejection_rate": 0.9286,
       "n_known_test": 26,
       "n_unknown_heldout": 33,
@@ -64,7 +64,7 @@
       "blur_stress": true,
       "known_accuracy": 0.6154,
       "known_macro_f1": 0.5178,
-      "unknown_auroc": 0.2515,
+      "unknown_auroc": 0.2576,
       "unknown_f1": 0.8421,
       "noise_rejection_rate": 0.9286,
       "n_known_test": 26,
@@ -79,7 +79,7 @@
       "expected_route": "Known Species",
       "predicted_route": "Known Species",
       "predicted_label": "Insecta \u2014 Phalanta phalantha",
-      "priority_score": 34.21,
+      "priority_score": 34.54,
       "passed": true
     },
     {
@@ -97,7 +97,7 @@
       "expected_route": "Unknown Biological Pattern",
       "predicted_route": "Unknown Biological Pattern",
       "predicted_label": "Unknown Biological Pattern",
-      "priority_score": 97.12,
+      "priority_score": 99.5,
       "passed": true
     },
     {
@@ -106,7 +106,7 @@
       "expected_route": "Ambiguous / Low-Confidence",
       "predicted_route": "Ambiguous / Low-Confidence",
       "predicted_label": "Review Needed (Aves vs Amphibia)",
-      "priority_score": 66.6,
+      "priority_score": 40.94,
       "passed": true
     }
   ],
@@ -117,10 +117,10 @@
   "thresholds": {
     "bio_gate": 0.48,
     "audio_conf_gate": 0.88,
-    "vision_conf_gate": 0.885,
+    "vision_conf_gate": 0.8793,
     "audio_sim_gate": 0.8685,
-    "vision_sim_gate": 0.86,
-    "sim_known_gate": 0.86,
+    "vision_sim_gate": 0.8091,
+    "sim_known_gate": 0.8091,
     "conf_known_gate": 0.55
   }
 }

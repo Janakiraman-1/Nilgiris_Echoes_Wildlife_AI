@@ -264,7 +264,7 @@ def train_and_calibrate(force_extract: bool = False) -> Dict[str, Any]:
     sim_floor = float(np.min(tr_v_sims)) if len(tr_v_sims) else 0.86
     conf_floor = float(np.min(tr_v_confs)) if len(tr_v_confs) else 0.88
     vision_conf_gate = round(float(np.clip(min(conf_floor - 0.04, val_v_conf - 0.03), 0.82, 0.885)), 4)
-    vision_sim_gate = round(float(np.clip(sim_floor - 0.05, 0.74, 0.86)), 4)
+    vision_sim_gate = round(float(np.clip(sim_floor - 0.075, 0.74, 0.81)), 4)
 
     all_classes = sorted(set(audio_classes) | set(vision_classes))
     taxon_classes = sorted(set(target_to_taxon.values()) | {"Aves", "Mammalia", "Amphibia", "Insecta", "Squamata"})
