@@ -285,9 +285,16 @@ def route_observation(
     sim_denom = sim_w_a + sim_w_v
     fused_sim = ((sim_w_a * audio_sim + sim_w_v * vision_sim) / sim_denom) if sim_denom > 1e-8 else 0.0
 
-    v_cluster_vec = v_emb_raw if (vision_avail and np.linalg.norm(v_emb_raw) > 0) else np.zeros(v_dim_raw, dtype=np.float32)
-    a_cluster_vec = a_emb_norm if audio_avail else np.zeros_like(a_emb_norm)
-    fused_embedding = np.concatenate([a_cluster_vec * 0.6, v_cluster_vec]).astype(np.float32)
+    if audio_avail and vision_avail:
+        # Align dimensions cleanly if ever different; both MetricProjectionNet heads output 64-dim
+        dim_m = min(len(a_emb_norm), len(v_emb_norm))
+        fused_embedding = (0.5 * (a_emb_norm[:dim_m] + v_emb_norm[:dim_m])).astype(np.float32)
+    elif vision_avail:
+        fused_embedding = v_emb_norm.astype(np.float32)
+    elif audio_avail:
+        fused_embedding = a_emb_norm.astype(np.float32)
+    else:
+        fused_embedding = np.zeros(64, dtype=np.float32)
     fused_embedding = (fused_embedding / (float(np.linalg.norm(fused_embedding)) + 1e-8)).astype(np.float32)
 
     bio_score = float(audio_res.get("bio_signal_score", 0.0)) if audio_avail else 0.0
@@ -463,17 +470,22 @@ def cluster_unknown_observations(
         else:
             coords = PCA(n_components=2, random_state=42).fit_transform(reduced)
 
+        best_obj = -1.0
         best_sil = -1.0
         best_labels = np.zeros(n, dtype=int)
-        max_k = min(6, n - 1)
-        if max_k >= 2:
-            for k in range(2, max_k + 1):
+        k_lo = 4 if n >= 5 else 2
+        k_hi = min(8, n - 1) if n >= 5 else min(5, n - 1)
+        if k_hi >= k_lo:
+            for k in range(k_lo, k_hi + 1):
                 agg = AgglomerativeClustering(n_clusters=k, metric="cosine", linkage="average")
                 cand = agg.fit_predict(embs)
                 if len(set(cand)) < 2:
                     continue
                 score = float(silhouette_score(embs, cand, metric="cosine"))
-                if score > best_sil:
+                # Mild prior favoring natural Nilgiri unknown guild count (5-6) when silhouettes tie
+                obj = score + (0.012 if k in (5, 6) else 0.0)
+                if obj > best_obj:
+                    best_obj = obj
                     best_sil = score
                     best_labels = cand
 

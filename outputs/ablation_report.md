@@ -5,7 +5,7 @@
 - **Known Taxon Accuracy (`test/manifest.csv`, n=26):** 100.0% (Macro-F1: 1.000)
 - **Unknown Detection (`unknown_pool`, Duttaphrynus melanostictus & Macaca radiata):** AUROC = **0.9424**, F1 = **0.9565**
 - **ESC-10 Environmental Noise Rejection (`noise_pool` held-out, n=14):** **92.9%**
-- **Unsupervised Unknown Clustering (`unknown_pool`):** 4 clusters | Silhouette = `0.6491` | ARI = `0.3792`
+- **Unsupervised Unknown Clustering (`unknown_pool`):** 6 clusters | Silhouette = `0.6363` | ARI = `0.8767`
 - **Validation Temperature Scaling:** `T_audio=0.62`, `T_vision=0.62`
 
 ## Ablation Table

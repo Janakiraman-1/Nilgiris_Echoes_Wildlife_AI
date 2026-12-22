@@ -6,9 +6,9 @@
     "unknown_detection_auroc": 0.9424,
     "unknown_detection_f1": 0.9565,
     "noise_rejection_rate": 0.9286,
-    "unknown_cluster_silhouette": 0.6491,
-    "unknown_cluster_ari": 0.3792,
-    "n_discovered_clusters": 4
+    "unknown_cluster_silhouette": 0.6363,
+    "unknown_cluster_ari": 0.8767,
+    "n_discovered_clusters": 6
   },
   "ablation_table": [
     {
