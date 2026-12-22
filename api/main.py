@@ -324,11 +324,11 @@ async def analyze_observation(
             yolo_det = bool((vis_info.get("yolo_detection") or {}).get("detected"))
             vis_conf = float(vis_info.get("confidence") or 0.0)
             inet_prob = float(vis_info.get("imagenet_top_prob") or 0.0)
-            if (not yolo_det or yolo_raw < 0.25) and vis_conf < 0.45 and inet_prob < 0.20:
+            if (not yolo_det or yolo_raw < 0.25) and vis_conf < 0.65 and inet_prob < 0.55:
                 bgr_chk = cv2.imread(str(saved_image), cv2.IMREAD_COLOR)
                 if bgr_chk is not None and bgr_chk.size > 0:
                     fp_analyzer = get_footprint_analyzer()
-                    if fp_analyzer.is_footprint_image(bgr_chk) >= 0.995:
+                    if fp_analyzer.is_footprint_image(bgr_chk) >= 0.85:
                         fp_res = fp_analyzer.analyze(saved_image, observation_id=obs_id)
                         fp_res["metadata"] = result.get("metadata", pipe._normalize_metadata(metadata))
                         return JSONResponse(content=fp_res)

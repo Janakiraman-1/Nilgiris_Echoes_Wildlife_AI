@@ -20,13 +20,14 @@
     "Rusa unicolor",
     "Sus scrofa"
   ],
-  "test_nilgiri_known_accuracy": 0.1,
-  "test_plus_val_known_accuracy": 0.1389,
-  "heldout_leopard_unknown_auroc": 0.4273,
-  "heldout_leopard_unknown_f1": 0.4878,
+  "test_nilgiri_known_accuracy": 0.25,
+  "val_known_accuracy": 0.1875,
+  "test_plus_val_known_accuracy": 0.2222,
+  "heldout_leopard_unknown_auroc": 0.4,
+  "heldout_leopard_unknown_f1": 0.5,
   "heldout_leopard_rejection_rate": 0.9091,
   "thresholds": {
-    "conf_gate": 0.22,
-    "sim_gate": 0.74
+    "conf_gate": 0.65,
+    "sim_gate": 0.72
   }
 }

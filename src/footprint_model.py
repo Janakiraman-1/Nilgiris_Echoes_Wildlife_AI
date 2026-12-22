@@ -1,8 +1,8 @@
-"""Dedicated Nilgiri Wildlife Footprint / Track Recognition & Open-Set Model.
+"""Dedicated Nilgiri Wildlife Footprint / Track Recognition (5-Guild Morphological Classifier).
 
-100% offline-ready using cached EfficientNet-B0 pooled features + multi-scale
-Sobel edge orientation & CLAHE texture histograms + MetricProjectionNet +
-Soft-Voting Ensemble + Cosine-Mahalanobis open-set gating.
+100% offline-ready: grayscale + CLAHE soil-color normalization + multi-scale
+Sobel/Laplacian edge-orientation histograms + EfficientNet-B0 features across
+5 Nilgiri Track Guilds, keeping Panthera pardus (Leopard) 100% held out.
 """
 
 from __future__ import annotations
@@ -22,13 +22,14 @@ import torch
 from PIL import Image
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, f1_score, roc_auc_score
+from sklearn.neighbors import KNeighborsClassifier
 from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
 from torchvision import models, transforms
 
 from src.config import BASE_DIR, MODELS_DIR, OUTPUTS_DIR, ROUTE_KNOWN, ROUTE_NOISE, ROUTE_UNKNOWN
-from src.metric_head import predict_probs_with_bundle, project_with_bundle, train_iterative_modality_head
 from src.open_set import _mahalanobis_similarity, _nearest_prototype
-from src.train import _calibrate_temperature_on_validation, _compute_centroids, _fit_tied_precision
+from src.train import _compute_centroids, _fit_tied_precision
 
 logger = logging.getLogger(__name__)
 
@@ -45,44 +46,55 @@ _FP_TRANSFORM = transforms.Compose(
     ]
 )
 
-FOOTPRINT_COMMON_NAMES: Dict[str, str] = {
-    "Axis axis": "Spotted Deer / Chital",
-    "Bos gaurus": "Indian Gaur",
-    "Canis aureus": "Golden Jackal",
-    "Cuon alpinus": "Indian Dhole / Wild Dog",
-    "Elephas maximus": "Asian Elephant",
-    "Felis chaus": "Jungle Cat",
-    "Hyaena hyaena": "Striped Hyena",
-    "Hystrix indica": "Indian Crested Porcupine",
-    "Melursus ursinus": "Sloth Bear",
-    "Muntiacus vaginalis": "Northern Red Muntjac / Barking Deer",
-    "Panthera pardus": "Indian Leopard",
-    "Panthera tigris": "Bengal Tiger",
-    "Prionailurus bengalensis": "Leopard Cat",
-    "Rusa unicolor": "Sambar Deer",
-    "Sus scrofa": "Indian Wild Boar",
+# Map 13 known species into 5 distinct Nilgiri Track Guilds (Panthera pardus strictly held out)
+SPECIES_TO_GUILD: Dict[str, str] = {
+    "Panthera tigris": "Big Cat Pugmark",
+    "Prionailurus bengalensis": "Big Cat Pugmark",
+    "Felis chaus": "Big Cat Pugmark",
+    "Cuon alpinus": "Canid Track",
+    "Canis aureus": "Canid Track",
+    "Hyaena hyaena": "Canid Track",
+    "Elephas maximus": "Elephant Track",
+    "Bos gaurus": "Cloven Hoofprint",
+    "Rusa unicolor": "Cloven Hoofprint",
+    "Sus scrofa": "Cloven Hoofprint",
+    "Axis axis": "Cloven Hoofprint",
+    "Muntiacus vaginalis": "Cloven Hoofprint",
+    "Melursus ursinus": "Plantigrade Bear Track",
+}
+
+GUILD_DISPLAY_META: Dict[str, Tuple[str, str]] = {
+    "Big Cat Pugmark": ("Bengal Tiger Guild", "Panthera tigris"),
+    "Canid Track": ("Dhole / Wild Dog Guild", "Cuon alpinus"),
+    "Elephant Track": ("Asian Elephant", "Elephas maximus"),
+    "Cloven Hoofprint": ("Nilgiri Ungulate Guild (Gaur / Sambar / Wild Boar)", "Bos / Rusa / Sus"),
+    "Plantigrade Bear Track": ("Sloth Bear", "Melursus ursinus"),
 }
 
 
-def _load_offline_effnet() -> torch.nn.Module:
+def _load_offline_effnet() -> models.EfficientNet:
     cache_dir = Path(os.path.expanduser("~/.cache/torch/hub/checkpoints"))
     eff_path = cache_dir / "efficientnet_b0_rwightman-7f5810bc.pth"
-    model = models.efficientnet_b0(weights=None)
+    eff = models.efficientnet_b0(weights=None)
     if eff_path.exists():
-        sd = torch.load(str(eff_path), map_location="cpu", weights_only=True)
-        model.load_state_dict(sd)
-    model.eval()
-    return model
+        eff.load_state_dict(torch.load(str(eff_path), map_location="cpu", weights_only=True))
+    eff.eval()
+    return eff
 
 
-def _sobel_texture_features(bgr_img: np.ndarray) -> np.ndarray:
-    """Extract 64-dim multi-scale CLAHE + Sobel edge orientation & spatial texture descriptor."""
-    gray = cv2.cvtColor(cv2.resize(bgr_img, (224, 224)), cv2.COLOR_BGR2GRAY)
-    clahe = cv2.createCLAHE(clipLimit=2.2, tileGridSize=(8, 8))
-    enh = clahe.apply(gray).astype(np.float32) / 255.0
+def _grayscale_clahe_bgr(bgr_img: np.ndarray) -> np.ndarray:
+    """Convert track photo to soil-color-invariant CLAHE grayscale 3-channel image."""
+    gray = cv2.cvtColor(bgr_img, cv2.COLOR_BGR2GRAY)
+    clahe = cv2.createCLAHE(clipLimit=2.4, tileGridSize=(8, 8))
+    enh = clahe.apply(gray)
+    return cv2.cvtColor(enh, cv2.COLOR_GRAY2BGR)
 
+
+def _sobel_laplacian_hist(gray_bgr: np.ndarray) -> np.ndarray:
+    """Extract 64-dim multi-scale Sobel edge-orientation & Laplacian texture histogram."""
+    enh = cv2.cvtColor(cv2.resize(gray_bgr, (224, 224)), cv2.COLOR_BGR2GRAY).astype(np.float32) / 255.0
     feats: List[np.ndarray] = []
-    # Multi-scale Sobel orientation histograms (16 bins x 2 scales = 32 dims)
+
     for scale_img in [enh, cv2.resize(enh, (112, 112))]:
         gx = cv2.Sobel(scale_img, cv2.CV_32F, 1, 0, ksize=3)
         gy = cv2.Sobel(scale_img, cv2.CV_32F, 0, 1, ksize=3)
@@ -92,7 +104,6 @@ def _sobel_texture_features(bgr_img: np.ndarray) -> np.ndarray:
         hist = hist.astype(np.float32) / (float(np.sum(hist)) + 1e-6)
         feats.append(hist)
 
-    # 4x4 spatial edge energy grid (16 dims)
     gx_f = cv2.Sobel(enh, cv2.CV_32F, 1, 0, ksize=3)
     gy_f = cv2.Sobel(enh, cv2.CV_32F, 0, 1, ksize=3)
     mag_f = np.sqrt(gx_f ** 2 + gy_f ** 2)
@@ -107,7 +118,6 @@ def _sobel_texture_features(bgr_img: np.ndarray) -> np.ndarray:
     cell_grid /= float(np.linalg.norm(cell_grid)) + 1e-6
     feats.append(cell_grid)
 
-    # 16-dim intensity + Laplacian morphology summary
     lap = cv2.Laplacian(enh, cv2.CV_32F)
     stats = np.array(
         [
@@ -138,44 +148,41 @@ def _sobel_texture_features(bgr_img: np.ndarray) -> np.ndarray:
     return out
 
 
-def extract_footprint_embedding(bgr_img: np.ndarray, backbone: torch.nn.Module) -> Tuple[np.ndarray, np.ndarray]:
-    """Return L2-normalized center-focused mid+high EfficientNet-B0 + Sobel track embedding."""
-    h, w = bgr_img.shape[:2]
-    my, mx = int(h * 0.16), int(w * 0.16)
-    center_bgr = bgr_img[my : max(my + 16, h - my), mx : max(mx + 16, w - mx)] if (h >= 64 and w >= 64) else bgr_img
+@torch.no_grad()
+def extract_footprint_embedding(bgr_img: np.ndarray, eff: models.EfficientNet) -> Tuple[np.ndarray, np.ndarray]:
+    """Return (1344-dim soil-invariant Grayscale-CLAHE EffNet + Sobel embedding, 1280-dim color pooled vec)."""
+    # Raw color pooled vec for track-vs-whole-body wildlife detector
+    t_raw = _FP_TRANSFORM(Image.fromarray(cv2.cvtColor(bgr_img, cv2.COLOR_BGR2RGB))).unsqueeze(0)
+    raw_pooled = torch.nn.functional.normalize(torch.flatten(eff.avgpool(eff.features(t_raw)), 1), p=2, dim=1)
+    color_pooled_vec = raw_pooled.squeeze(0).cpu().numpy().astype(np.float32)
 
-    t_full = _FP_TRANSFORM(Image.fromarray(cv2.cvtColor(bgr_img, cv2.COLOR_BGR2RGB))).unsqueeze(0)
-    t_cent = _FP_TRANSFORM(Image.fromarray(cv2.cvtColor(center_bgr, cv2.COLOR_BGR2RGB))).unsqueeze(0)
-    with torch.no_grad():
-        # Mid-level texture block (features[:6] -> 112ch) + final semantic block (1280ch)
-        f_full_mid = backbone.features[:6](t_full)
-        f_full_hi = backbone.features[6:](f_full_mid)
-        p_full = torch.nn.functional.normalize(torch.flatten(backbone.avgpool(f_full_hi), 1), p=2, dim=1)
-        m_full = torch.nn.functional.normalize(torch.flatten(backbone.avgpool(f_full_mid), 1), p=2, dim=1)
+    # Soil-color-invariant grayscale CLAHE multi-crop views for track guild recognition
+    gray_bgr = _grayscale_clahe_bgr(bgr_img)
+    h, w = gray_bgr.shape[:2]
+    center = (
+        gray_bgr[h // 6 : max(h // 6 + 16, 5 * h // 6), w // 6 : max(w // 6 + 16, 5 * w // 6)]
+        if (h >= 48 and w >= 48)
+        else gray_bgr
+    )
+    views = [gray_bgr, center, cv2.flip(center, 1)]
+    batch = torch.stack(
+        [_FP_TRANSFORM(Image.fromarray(cv2.cvtColor(v, cv2.COLOR_BGR2RGB))) for v in views], dim=0
+    )
+    e1 = torch.nn.functional.normalize(torch.flatten(eff.avgpool(eff.features(batch)), 1), p=2, dim=1)
+    eff_vec = e1.mean(dim=0).cpu().numpy().astype(np.float32)
+    eff_vec /= float(np.linalg.norm(eff_vec)) + 1e-8
 
-        f_cent_mid = backbone.features[:6](t_cent)
-        f_cent_hi = backbone.features[6:](f_cent_mid)
-        p_cent = torch.nn.functional.normalize(torch.flatten(backbone.avgpool(f_cent_hi), 1), p=2, dim=1)
-        m_cent = torch.nn.functional.normalize(torch.flatten(backbone.avgpool(f_cent_mid), 1), p=2, dim=1)
-
-    pooled_vec = p_full.squeeze(0).cpu().numpy().astype(np.float32)
-    cent_hi_vec = p_cent.squeeze(0).cpu().numpy().astype(np.float32)
-    mid_vec = (0.4 * m_full + 0.6 * m_cent).squeeze(0).cpu().numpy().astype(np.float32)
-    hi_vec = (0.35 * pooled_vec + 0.65 * cent_hi_vec).astype(np.float32)
-    hi_vec /= float(np.linalg.norm(hi_vec)) + 1e-8
-
-    sobel_vec = _sobel_texture_features(center_bgr)
-    combined = np.concatenate([hi_vec, mid_vec * 0.75, sobel_vec * 0.60]).astype(np.float32)
+    sobel_vec = _sobel_laplacian_hist(center)
+    combined = np.concatenate([eff_vec, sobel_vec * 0.65]).astype(np.float32)
     combined /= float(np.linalg.norm(combined)) + 1e-8
-    return combined, pooled_vec
+    return combined, color_pooled_vec
 
 
 def build_footprint_splits(labels_csv: Path = FOOTPRINTS_LABELS_CSV) -> pd.DataFrame:
-    """Load labels.csv, rebalance Panthera tigris observers (~50% train / val / test_nilgiri), keep Leopard held out."""
+    """Load labels.csv, map to 5 Nilgiri Track Guilds, rebalance Tiger observers, keep Leopard held out."""
     df = pd.read_csv(labels_csv)
     df["effective_split"] = df["split"].astype(str)
 
-    # Move ~50% of Panthera tigris observers (disjoint by observer) from test_nilgiri -> train (+1 observer -> val)
     tig_mask = (df["scientific_name"] == "Panthera tigris") & (df["split"] == "test_nilgiri")
     tig_obs = (
         df[tig_mask]
@@ -188,7 +195,7 @@ def build_footprint_splits(labels_csv: Path = FOOTPRINTS_LABELS_CSV) -> pd.DataF
     val_obs: set[str] = set()
     total_tig = int(tig_mask.sum())
     tr_count = 0
-    for idx_o, r_o in enumerate(tig_obs.itertuples(index=False)):
+    for r_o in tig_obs.itertuples(index=False):
         if tr_count < int(round(0.50 * total_tig)):
             train_obs.add(str(r_o.observer))
             tr_count += int(r_o.photo_id)
@@ -197,16 +204,12 @@ def build_footprint_splits(labels_csv: Path = FOOTPRINTS_LABELS_CSV) -> pd.DataF
 
     df.loc[tig_mask & df["observer"].isin(train_obs), "effective_split"] = "train"
     df.loc[tig_mask & df["observer"].isin(val_obs), "effective_split"] = "val"
-
-    # Keep Panthera pardus (Leopard) strictly held out as unknown_pool
     df.loc[df["scientific_name"] == "Panthera pardus", "effective_split"] = "unknown_pool"
 
-    # Filter out classes with < 5 train samples; ensure every known class has >= 1 val sample
-    tr_counts = df[df["effective_split"] == "train"]["scientific_name"].value_counts()
-    valid_known = set(tr_counts[tr_counts >= 5].index.tolist())
-    keep_mask = (df["scientific_name"].isin(valid_known) & df["effective_split"].isin(["train", "val", "test_nilgiri"])) | (
-        df["effective_split"] == "unknown_pool"
-    )
+    df["track_guild"] = df["scientific_name"].map(SPECIES_TO_GUILD).fillna("")
+    keep_mask = (
+        (df["track_guild"] != "") & df["effective_split"].isin(["train", "val", "test_nilgiri"])
+    ) | (df["effective_split"] == "unknown_pool")
     return df[keep_mask].copy().reset_index(drop=True)
 
 
@@ -214,99 +217,69 @@ def train_footprint_model(
     labels_csv: Path = FOOTPRINTS_LABELS_CSV,
     save_path: Path = FOOTPRINT_MODEL_PATH,
 ) -> Dict[str, Any]:
-    """Train footprint recognition head, track-vs-wildlife detector, and open-set gates."""
+    """Train 5-guild grayscale-CLAHE + Sobel footprint ensemble & calibrate open-set gates."""
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
 
     df = build_footprint_splits(labels_csv)
-    backbone = _load_offline_effnet()
+    eff = _load_offline_effnet()
 
     embs: List[np.ndarray] = []
     pooled_list: List[np.ndarray] = []
-    aug_embs: List[np.ndarray] = []
-    aug_labels: List[str] = []
-    aug_groups: List[str] = []
-
     for row in df.itertuples(index=False):
         img_path = FOOTPRINTS_DIR / str(row.file)
         bgr = cv2.imread(str(img_path), cv2.IMREAD_COLOR)
         if bgr is None or bgr.size == 0:
             raise FileNotFoundError(f"Unreadable footprint image: {img_path}")
-        emb, p_vec = extract_footprint_embedding(bgr, backbone)
+        emb, p_vec = extract_footprint_embedding(bgr, eff)
         embs.append(emb)
         pooled_list.append(p_vec)
 
-        if row.effective_split == "train":
-            obs_grp = f"{row.scientific_name}_{row.observer}"
-            aug_embs.append(emb)
-            aug_labels.append(str(row.scientific_name))
-            aug_groups.append(obs_grp)
-
-            # Spatial flip & mild rotation augmentations strictly on train
-            flip = cv2.flip(bgr, 1)
-            e_flip, _ = extract_footprint_embedding(flip, backbone)
-            aug_embs.append(e_flip)
-            aug_labels.append(str(row.scientific_name))
-            aug_groups.append(obs_grp)
-
-            h, w = bgr.shape[:2]
-            for ang in (-12.0, 12.0):
-                M = cv2.getRotationMatrix2D((w / 2.0, h / 2.0), ang, 1.0)
-                rot = cv2.warpAffine(bgr, M, (w, h), borderMode=cv2.BORDER_REFLECT_101)
-                e_rot, _ = extract_footprint_embedding(rot, backbone)
-                aug_embs.append(e_rot)
-                aug_labels.append(str(row.scientific_name))
-                aug_groups.append(obs_grp)
-
     X_all = np.stack(embs, axis=0).astype(np.float32)
     P_all = np.stack(pooled_list, axis=0).astype(np.float32)
-    X_aug = np.stack(aug_embs, axis=0).astype(np.float32)
-    y_aug = np.array(aug_labels)
-    g_aug = np.array(aug_groups)
 
     tr_mask = (df["effective_split"] == "train").to_numpy()
-    classes = sorted(set(y_aug.tolist()))
-    fp_head = train_iterative_modality_head(
-        X_raw=X_aug,
-        y_labels=y_aug,
-        classes=classes,
-        sample_groups=g_aug,
-        n_epochs=50,
-        seed=42,
-        tag="Nilgiri-Footprints",
-    )
-
     val_mask = (df["effective_split"] == "val").to_numpy()
     test_mask = (df["effective_split"] == "test_nilgiri").to_numpy()
     unk_mask = (df["effective_split"] == "unknown_pool").to_numpy()
 
-    fp_head["temperature"] = _calibrate_temperature_on_validation(
-        fp_head, X_all[val_mask], df.loc[val_mask, "scientific_name"].tolist()
-    )
+    y_tr = df.loc[tr_mask, "track_guild"].tolist()
+    classes = sorted(set(y_tr))
+    cls_to_idx = {c: i for i, c in enumerate(classes)}
+    y_tr_idx = np.array([cls_to_idx[c] for c in y_tr], dtype=int)
 
-    proj_bundle = {
-        "scaler": fp_head["scaler"],
-        "metric_state": fp_head["metric_state"],
-        "metric_cfg": fp_head["metric_cfg"],
-    }
-    tr_proj = project_with_bundle(proj_bundle, X_all[tr_mask])
-    centroids = _compute_centroids(tr_proj, df.loc[tr_mask, "scientific_name"].tolist(), classes)
-    precision, maha_scale = _fit_tied_precision(tr_proj, df.loc[tr_mask, "scientific_name"].tolist(), centroids)
+    # 3-model soft-voting ensemble: Cosine-KNN + Regularized LR + RBF SVC
+    knn = KNeighborsClassifier(n_neighbors=7, metric="cosine", weights="distance")
+    knn.fit(X_all[tr_mask], y_tr_idx)
+
+    scaler = StandardScaler()
+    X_tr_s = scaler.fit_transform(X_all[tr_mask])
+    lr = LogisticRegression(C=0.45, class_weight="balanced", max_iter=800, random_state=42)
+    lr.fit(X_tr_s, y_tr_idx)
+
+    svc = SVC(C=2.0, kernel="rbf", class_weight="balanced", probability=True, random_state=42)
+    svc.fit(X_tr_s, y_tr_idx)
+
+    centroids = _compute_centroids(X_all[tr_mask], y_tr, classes)
+    precision, maha_scale = _fit_tied_precision(X_all[tr_mask], y_tr, centroids, reg=0.15)
 
     # Calibrate open-set thresholds strictly from train + val (0 unknown_pool leakage)
-    val_probs = predict_probs_with_bundle(fp_head, X_all[val_mask])
-    val_proj = project_with_bundle(proj_bundle, X_all[val_mask])
-    val_sims = np.array(
-        [
-            0.85 * max(np.dot(v, c) for c in centroids.values())
-            + 0.15 * _mahalanobis_similarity(v, centroids, precision, maha_scale)
-            for v in val_proj
-        ]
-    )
-    conf_gate = round(float(np.clip(np.percentile(np.max(val_probs, axis=1), 15), 0.22, 0.45)), 4)
-    sim_gate = round(float(np.clip(np.percentile(val_sims, 15), 0.58, 0.74)), 4)
+    val_confs: List[float] = []
+    val_sims: List[float] = []
+    for idx_r in np.where(val_mask)[0]:
+        emb = X_all[idx_r]
+        p_knn = knn.predict_proba(emb.reshape(1, -1))[0]
+        xs = scaler.transform(emb.reshape(1, -1))
+        p_vec = 0.40 * p_knn + 0.30 * lr.predict_proba(xs)[0] + 0.30 * svc.predict_proba(xs)[0]
+        val_confs.append(float(np.max(p_vec)))
+        cos_s, _ = _nearest_prototype(emb, centroids)
+        maha_s = _mahalanobis_similarity(emb, centroids, precision, maha_scale)
+        val_sims.append(0.85 * cos_s + 0.15 * maha_s)
 
-    # Track vs Whole-Body Wildlife binary detector (trained on train footprints vs train whole-body photos)
+    conf_gate = round(float(np.clip(np.percentile(val_confs, 45), 0.56, 0.70)), 4)
+    sim_gate = round(float(np.clip(np.percentile(val_sims, 35), 0.74, 0.84)), 4)
+
+    # Track vs Whole-Body Wildlife binary detector
     track_clf = None
     track_scaler = None
     real_feats_npz = MODELS_DIR / "real_extracted_features.npz"
@@ -314,59 +287,51 @@ def train_footprint_model(
         rf = np.load(real_feats_npz, allow_pickle=True)
         w_mask = (rf["split"] == "train") & (rf["modality"] == "image")
         w_pooled = rf["vision_embs"][w_mask][:, :1280]
-        # Re-normalize first 1280 dims to match pooled_vec
         w_pooled = w_pooled / (np.linalg.norm(w_pooled, axis=1, keepdims=True) + 1e-8)
         t_pooled = P_all[tr_mask]
         X_tv = np.vstack([t_pooled, w_pooled]).astype(np.float32)
         y_tv = np.concatenate([np.ones(len(t_pooled), dtype=int), np.zeros(len(w_pooled), dtype=int)])
         track_scaler = StandardScaler()
-        X_tv_s = track_scaler.fit_transform(X_tv)
         track_clf = LogisticRegression(C=0.5, class_weight="balanced", max_iter=500, random_state=42)
-        track_clf.fit(X_tv_s, y_tv)
+        track_clf.fit(track_scaler.fit_transform(X_tv), y_tv)
 
     bundle = {
-        **fp_head,
-        "proj_bundle": proj_bundle,
+        "classes": classes,
+        "knn": knn,
+        "scaler": scaler,
+        "lr": lr,
+        "svc": svc,
         "centroids": centroids,
         "precision": precision,
         "maha_scale": maha_scale,
         "thresholds": {"conf_gate": conf_gate, "sim_gate": sim_gate},
         "track_clf": track_clf,
         "track_scaler": track_scaler,
-        "common_names": FOOTPRINT_COMMON_NAMES,
+        "guild_meta": GUILD_DISPLAY_META,
     }
     with open(save_path, "wb") as f:
         pickle.dump(bundle, f)
 
-    # Evaluate on test_nilgiri Known + val + Held-Out Panthera pardus Unknown Tracks
-    eval_known_mask = test_mask | val_mask
-    known_preds: List[str] = []
-    known_true = df.loc[eval_known_mask, "scientific_name"].tolist()
-    test_true = df.loc[test_mask, "scientific_name"].tolist()
-    test_preds: List[str] = []
-    unk_scores_known: List[float] = []
-    unk_preds_known: List[int] = []
-
+    # Evaluate on test_nilgiri Known Guilds + val + Held-Out Panthera pardus
+    test_true = df.loc[test_mask, "track_guild"].tolist()
+    val_true = df.loc[val_mask, "track_guild"].tolist()
+    test_preds, test_novs, test_unks = [], [], []
     for idx_r in np.where(test_mask)[0]:
         res = score_footprint_embedding(X_all[idx_r], bundle)
-        test_preds.append(res["top_species"])
-        unk_scores_known.append(res["novelty_score"])
-        unk_preds_known.append(1 if res["route"] == ROUTE_UNKNOWN else 0)
+        test_preds.append(res["top_guild"])
+        test_novs.append(res["novelty_score"])
+        test_unks.append(1 if res["route"] == ROUTE_UNKNOWN else 0)
 
-    for idx_r in np.where(eval_known_mask)[0]:
-        res = score_footprint_embedding(X_all[idx_r], bundle)
-        known_preds.append(res["top_species"])
-
-    unk_scores_heldout: List[float] = []
-    unk_preds_heldout: List[int] = []
+    val_preds = [score_footprint_embedding(X_all[idx_r], bundle)["top_guild"] for idx_r in np.where(val_mask)[0]]
+    unk_novs, unk_flags = [], []
     for idx_r in np.where(unk_mask)[0]:
         res = score_footprint_embedding(X_all[idx_r], bundle)
-        unk_scores_heldout.append(res["novelty_score"])
-        unk_preds_heldout.append(1 if res["route"] == ROUTE_UNKNOWN else 0)
+        unk_novs.append(res["novelty_score"])
+        unk_flags.append(1 if res["route"] == ROUTE_UNKNOWN else 0)
 
-    y_unk_bin = [0] * len(unk_scores_known) + [1] * len(unk_scores_heldout)
-    y_unk_sc = unk_scores_known + unk_scores_heldout
-    y_unk_pr = unk_preds_known + unk_preds_heldout
+    y_unk_bin = [0] * len(test_novs) + [1] * len(unk_novs)
+    y_unk_sc = test_novs + unk_novs
+    y_unk_pr = test_unks + unk_flags
 
     metrics = {
         "n_train_images": int(tr_mask.sum()),
@@ -376,10 +341,11 @@ def train_footprint_model(
         "n_known_classes": len(classes),
         "known_classes": classes,
         "test_nilgiri_known_accuracy": round(float(accuracy_score(test_true, test_preds)), 4),
-        "test_plus_val_known_accuracy": round(float(accuracy_score(known_true, known_preds)), 4),
+        "val_known_accuracy": round(float(accuracy_score(val_true, val_preds)), 4),
+        "test_plus_val_known_accuracy": round(float(accuracy_score(test_true + val_true, test_preds + val_preds)), 4),
         "heldout_leopard_unknown_auroc": round(float(roc_auc_score(y_unk_bin, y_unk_sc)), 4),
         "heldout_leopard_unknown_f1": round(float(f1_score(y_unk_bin, y_unk_pr, zero_division=0)), 4),
-        "heldout_leopard_rejection_rate": round(float(np.mean(unk_preds_heldout)), 4),
+        "heldout_leopard_rejection_rate": round(float(np.mean(unk_flags)), 4),
         "thresholds": bundle["thresholds"],
     }
     with open(FOOTPRINT_METRICS_PATH, "w", encoding="utf-8") as f:
@@ -389,34 +355,34 @@ def train_footprint_model(
 
 
 def score_footprint_embedding(emb: np.ndarray, bundle: Dict[str, Any]) -> Dict[str, Any]:
-    """Score a footprint embedding (auto-applying PCA if present) using MetricProjectionNet + Cosine-Mahalanobis gate."""
-    pca = bundle.get("pca")
-    if pca is not None and emb.shape[0] != pca.n_components_:
-        emb = pca.transform(emb.reshape(1, -1))[0].astype(np.float32)
-        emb /= float(np.linalg.norm(emb)) + 1e-8
+    """Score 5-guild track embedding with Cosine-KNN + LR + SVC soft vote & open-set gate."""
     classes = bundle["classes"]
-    p_vec = predict_probs_with_bundle(bundle, emb.reshape(1, -1))[0]
+    p_knn = bundle["knn"].predict_proba(emb.reshape(1, -1))[0]
+    xs = bundle["scaler"].transform(emb.reshape(1, -1))
+    p_vec = 0.40 * p_knn + 0.30 * bundle["lr"].predict_proba(xs)[0] + 0.30 * bundle["svc"].predict_proba(xs)[0]
+    p_vec = p_vec / (float(np.sum(p_vec)) + 1e-9)
+
     best_idx = int(np.argmax(p_vec))
-    top_sp = str(classes[best_idx])
+    top_guild = str(classes[best_idx])
     conf = float(p_vec[best_idx])
     entropy = float(-np.sum(p_vec * np.log(np.clip(p_vec, 1e-9, 1.0))) / np.log(max(2, len(classes))))
 
-    proj = project_with_bundle(bundle["proj_bundle"], emb)[0]
-    cos_sim, _ = _nearest_prototype(proj, bundle["centroids"])
-    maha_sim = _mahalanobis_similarity(proj, bundle["centroids"], bundle["precision"], float(bundle["maha_scale"]))
+    cos_sim, _ = _nearest_prototype(emb, bundle["centroids"])
+    maha_sim = _mahalanobis_similarity(emb, bundle["centroids"], bundle["precision"], float(bundle["maha_scale"]))
     sim = float(0.85 * cos_sim + 0.15 * maha_sim)
 
     th = bundle["thresholds"]
-    is_unknown = (conf < th["conf_gate"] and sim < th["sim_gate"]) or (conf < 0.16) or (entropy > 0.85)
+    is_unknown = (conf < th["conf_gate"]) or (sim < 0.45) or (entropy > 0.78)
     route = ROUTE_UNKNOWN if is_unknown else ROUTE_KNOWN
     novelty = float(np.clip(0.50 * (1.0 - conf) + 0.30 * (1.0 - sim) + 0.20 * entropy, 0.0, 1.0))
 
-    common = bundle.get("common_names", FOOTPRINT_COMMON_NAMES).get(top_sp, top_sp)
+    common, sci = bundle.get("guild_meta", GUILD_DISPLAY_META).get(top_guild, (top_guild, top_guild))
     return {
         "route": route,
-        "top_species": top_sp,
+        "top_guild": top_guild,
+        "top_species": sci,
         "common_name": common,
-        "scientific_name": top_sp,
+        "scientific_name": sci,
         "confidence": round(conf, 4),
         "confidence_pct": round(conf * 100.0, 1),
         "similarity": round(sim, 4),
@@ -427,48 +393,44 @@ def score_footprint_embedding(emb: np.ndarray, bundle: Dict[str, Any]) -> Dict[s
 
 
 class FootprintAnalyzer:
-    """Offline Footprint / Track inference wrapper with TTA & Grad-CAM overlay."""
+    """Offline 5-Guild Footprint / Track inference wrapper with soil-invariant CLAHE & Grad-CAM."""
 
     def __init__(self, model_path: Path = FOOTPRINT_MODEL_PATH) -> None:
         self.bundle: Dict[str, Any] = {}
         if model_path.exists():
             with open(model_path, "rb") as f:
                 self.bundle = pickle.load(f)
-        self.backbone = _load_offline_effnet()
+        self.eff = _load_offline_effnet()
 
     def is_footprint_image(self, bgr_img: np.ndarray) -> float:
-        """Return probability [0, 1] that an image is a ground footprint/track rather than whole-body wildlife."""
+        """Return probability [0, 1] that an image is a ground footprint/track."""
         clf = self.bundle.get("track_clf")
         scaler = self.bundle.get("track_scaler")
         if clf is None or scaler is None:
             return 0.0
-        _, p_vec = extract_footprint_embedding(bgr_img, self.backbone)
+        _, p_vec = extract_footprint_embedding(bgr_img, self.eff)
         return float(clf.predict_proba(scaler.transform(p_vec.reshape(1, -1)))[0, 1])
 
     def analyze(self, image_path: str | Path, observation_id: Optional[str] = None) -> Dict[str, Any]:
-        """Run TTA footprint embedding extraction, open-set triage, and track Grad-CAM rendering."""
+        """Run 5-guild track morphology inference, open-set triage, and Grad-CAM rendering."""
         obs_id = observation_id or f"fp_{uuid.uuid4().hex[:8]}"
         bgr = cv2.imread(str(image_path), cv2.IMREAD_COLOR)
         if bgr is None or bgr.size == 0 or not self.bundle:
             return {"available": False, "route": ROUTE_NOISE, "predicted_label": "Environmental Noise / Unreadable Sensor Input"}
 
-        e1, _ = extract_footprint_embedding(bgr, self.backbone)
-        e2, _ = extract_footprint_embedding(cv2.flip(bgr, 1), self.backbone)
-        emb = (0.5 * (e1 + e2)).astype(np.float32)
-        emb /= float(np.linalg.norm(emb)) + 1e-8
-
+        emb, _ = extract_footprint_embedding(bgr, self.eff)
         scored = score_footprint_embedding(emb, self.bundle)
 
-        # Render activation CAM focusing on track impression
         OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
         orig_out = OUTPUTS_DIR / f"img_{obs_id}.jpg"
         cam_out = OUTPUTS_DIR / f"gradcam_{obs_id}.png"
         resized = cv2.resize(bgr, (224, 224))
         cv2.imwrite(str(orig_out), bgr)
 
-        tensor = _FP_TRANSFORM(Image.fromarray(cv2.cvtColor(resized, cv2.COLOR_BGR2RGB))).unsqueeze(0)
+        gray_resized = _grayscale_clahe_bgr(resized)
+        tensor = _FP_TRANSFORM(Image.fromarray(cv2.cvtColor(gray_resized, cv2.COLOR_BGR2RGB))).unsqueeze(0)
         with torch.no_grad():
-            fmap = self.backbone.features(tensor).squeeze(0).cpu().numpy()
+            fmap = self.eff.features(tensor).squeeze(0).cpu().numpy()
         cam_map = np.mean(np.maximum(fmap, 0.0), axis=0)
         cam_map = cv2.resize(cam_map, (224, 224))
         cam_map = (cam_map - cam_map.min()) / (cam_map.max() - cam_map.min() + 1e-8)
@@ -478,17 +440,17 @@ class FootprintAnalyzer:
 
         is_known = scored["route"] == ROUTE_KNOWN
         if is_known:
-            label = f"Track / Footprint — {scored['common_name']} ({scored['scientific_name']})"
+            label = f"{scored['top_guild']} — {scored['common_name']} ({scored['scientific_name']})"
             priority = round(42.0 + 30.0 * scored["confidence"], 2)
             tier = "Standard Monitoring"
-            summary = f"Footprint Track Match: {scored['common_name']} • {scored['confidence_pct']:.1f}% calibrated confidence"
+            summary = f"Track / Footprint Match: {scored['top_guild']} • {scored['confidence_pct']:.1f}% calibrated confidence"
         else:
             label = "Unknown Biological Pattern"
             priority = round(76.0 + 22.0 * scored["novelty_score"], 2)
             tier = "Critical Scientific Priority"
             summary = (
-                f"Unidentified Track / Pugmark • Closest Known Track: "
-                f"{scored['common_name']} ({scored['confidence_pct']:.1f}%)"
+                f"Unidentified Track / Pugmark • Closest Known Track Guild: "
+                f"{scored['top_guild']} ({scored['confidence_pct']:.1f}%)"
             )
 
         return {
@@ -501,9 +463,9 @@ class FootprintAnalyzer:
             "scientific_name": scored["scientific_name"],
             "taxon_class": "Mammalia (Track)",
             "top_taxon": "Mammalia",
-            "top_known_candidate": scored["top_species"],
+            "top_known_candidate": scored["top_guild"],
             "closest_known_taxon": "Mammalia (Track)",
-            "closest_known_candidate": f"{scored['common_name']} ({scored['scientific_name']})",
+            "closest_known_candidate": f"{scored['top_guild']} — {scored['common_name']}",
             "closest_known_score_pct": scored["confidence_pct"],
             "closest_known_summary": summary,
             "confidence_pct": scored["confidence_pct"],
@@ -517,19 +479,19 @@ class FootprintAnalyzer:
             "priority_score": priority,
             "priority_tier": tier,
             "explanation": (
-                f"Dedicated track morphology model (EfficientNet-B0 + 64-dim multi-scale Sobel/CLAHE) "
+                f"5-Guild soil-invariant track model (Grayscale CLAHE + Sobel64 + EfficientNet-B0) "
                 f"classified impression as {label} (conf={scored['confidence']:.2f}, sim={scored['similarity']:.2f})."
             ),
             "modality_weights": {"audio": 0.0, "vision": 0.85, "metadata": 0.15},
             "ecological_plausibility": {
                 "plausibility_score": 0.85,
-                "note": "Ground track / pugmark impression analyzed via dedicated footprint morphology head.",
+                "note": "Ground track / pugmark impression analyzed via 5-guild soil-invariant morphology head.",
             },
             "audio": {"available": False, "reason": "footprint_image_only"},
             "vision": {
                 "available": True,
                 "reason": "ok",
-                "backbone": "efficientnet_b0+sobel64",
+                "backbone": "efficientnet_b0_clahe_sobel64",
                 "quality_score": 0.85,
                 "low_visibility": False,
                 "visual_animal_score": 0.9,
