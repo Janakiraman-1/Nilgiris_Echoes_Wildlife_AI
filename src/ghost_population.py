@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import Bounds, LinearConstraint, milp
 from sklearn.calibration import CalibratedClassifierCV
-from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
+from sklearn.ensemble import ExtraTreesClassifier, HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, brier_score_loss, log_loss, roc_auc_score
@@ -258,9 +258,10 @@ def _build_panel_and_predict(
     rep["firmware_x_modality"] = rep["is_f2"] * rep["is_audio"]
     rep["suitability_x_reliability"] = rep["suitability_for_mod"] * rep["sensor_reliability"]
 
-    # Stage A: Calibrated nonlinear detection model p_{s,i,t,v} = P(detect | occupied=1) on CAL
+    # Stage A: Calibrated p1 = P(detect | occ=1) AND p0 = P(detect | occ=0) on CAL
     rep_cal_occ = rep.merge(ref, on=["site_id", "species_id", "wave"], how="inner")
     rep_occ_pos = rep_cal_occ[rep_cal_occ["occupied"] == 1].copy()
+    rep_occ_neg = rep_cal_occ[rep_cal_occ["occupied"] == 0].copy()
 
     det_feat_cols = [
         "is_audio",
@@ -280,16 +281,35 @@ def _build_panel_and_predict(
     ]
     X_det_tr = rep_occ_pos[det_feat_cols].to_numpy(dtype=np.float32)
     y_det_tr = rep_occ_pos["reported_detection"].to_numpy(dtype=int)
-    base_det = HistGradientBoostingClassifier(
-        max_depth=4, learning_rate=0.06, max_iter=150, l2_regularization=1.0, random_state=random_state
+    det_clf = CalibratedClassifierCV(
+        HistGradientBoostingClassifier(max_depth=4, learning_rate=0.06, max_iter=150, l2_regularization=1.0, random_state=random_state),
+        method="isotonic",
+        cv=5,
     )
-    det_clf = CalibratedClassifierCV(base_det, method="isotonic", cv=5)
     det_clf.fit(X_det_tr, y_det_tr)
+
+    X_fp_tr = rep_occ_neg[det_feat_cols].to_numpy(dtype=np.float32)
+    y_fp_tr = rep_occ_neg["reported_detection"].to_numpy(dtype=int)
+    fp_clf = CalibratedClassifierCV(
+        HistGradientBoostingClassifier(max_depth=4, learning_rate=0.06, max_iter=150, l2_regularization=1.0, random_state=random_state),
+        method="isotonic",
+        cv=5,
+    )
+    fp_clf.fit(X_fp_tr, y_fp_tr)
 
     X_det_all = rep[det_feat_cols].to_numpy(dtype=np.float32)
     rep["p_detect_est"] = np.clip(det_clf.predict_proba(X_det_all)[:, 1], 0.01, 0.99)
+    rep["p0_detect_est"] = np.clip(fp_clf.predict_proba(X_det_all)[:, 1], 0.005, 0.95)
     rep["one_minus_p"] = 1.0 - rep["p_detect_est"]
     rep["weighted_score"] = rep["model_score"] * rep["effort_ratio"]
+
+    # Analytical replicate-level Bayes Log-Likelihood Ratio: LLR_v = y_v*log(p1/p0) + (1-y_v)*log((1-p1)/(1-p0))
+    y_v = rep["reported_detection"].to_numpy(dtype=np.float64)
+    p1_v = rep["p_detect_est"].to_numpy(dtype=np.float64)
+    p0_v = rep["p0_detect_est"].to_numpy(dtype=np.float64)
+    rep["rep_bayes_llr"] = y_v * np.log(p1_v / p0_v) + (1.0 - y_v) * np.log((1.0 - p1_v) / (1.0 - p0_v))
+    rep["hit_gt_05"] = (rep["model_score"] > 0.5).astype(float)
+    rep["hit_gt_07"] = (rep["model_score"] > 0.7).astype(float)
 
     # Audio & Camera split views per (site, species, wave)
     rep["audio_det"] = np.where(rep["is_audio"] > 0.5, rep["reported_detection"], np.nan)
@@ -297,13 +317,17 @@ def _build_panel_and_predict(
     rep["audio_score"] = np.where(rep["is_audio"] > 0.5, rep["model_score"], np.nan)
     rep["camera_score"] = np.where(rep["is_audio"] <= 0.5, rep["model_score"], np.nan)
 
-    # Aggregate replicates to (site_id, species_id, wave)
+    # Aggregate replicates to (site_id, species_id, wave) including within-wave quantiles & Bayes LLR
     agg = rep.groupby(["site_id", "species_id", "wave"], as_index=False).agg(
         n_surveys=("survey_id", "count"),
         naive_det_rate=("reported_detection", "mean"),
         naive_any_det=("reported_detection", "max"),
         mean_score=("model_score", "mean"),
         max_score=("model_score", "max"),
+        p90_score=("model_score", lambda s: float(np.percentile(s, 90))),
+        sum_top3_scores=("model_score", lambda s: float(np.sum(np.sort(s.to_numpy())[-3:]))),
+        n_hits_gt_05=("hit_gt_05", "sum"),
+        n_hits_gt_07=("hit_gt_07", "sum"),
         sum_events=("event_count", "sum"),
         mean_effort=("effort_ratio", "mean"),
         mean_noise=("noise_index", "mean"),
@@ -311,7 +335,9 @@ def _build_panel_and_predict(
         mean_rain=("rain_index", "mean"),
         frac_f2=("is_f2", "mean"),
         mean_p_detect=("p_detect_est", "mean"),
+        mean_p0_detect=("p0_detect_est", "mean"),
         miss_prob_prod=("one_minus_p", "prod"),
+        bayes_llr=("rep_bayes_llr", "sum"),
         mean_sensor_rel=("sensor_reliability", "mean"),
         mean_effort_x_rel=("effort_x_reliability", "mean"),
         mean_rain_x_obs=("rain_x_obstruction", "mean"),
@@ -324,6 +350,9 @@ def _build_panel_and_predict(
     for c in ["audio_det_rate", "camera_det_rate", "audio_mean_score", "camera_mean_score"]:
         agg[c] = agg[c].fillna(agg["naive_det_rate"] if "det" in c else agg["mean_score"])
     agg["log_miss_prob"] = np.log(np.clip(agg["miss_prob_prod"], 1e-6, 1.0))
+    sp_w_mean = agg.groupby(["species_id", "wave"])["mean_score"].transform("mean")
+    sp_w_std = agg.groupby(["species_id", "wave"])["mean_score"].transform("std").fillna(1.0) + 1e-6
+    agg["species_site_wave_score_zscore"] = (agg["mean_score"] - sp_w_mean) / sp_w_std
 
     # Build complete (site_id x species_id x wave) panel for all 120 sites x 10 species x 4 waves = 4800 rows
     grid = (
@@ -345,8 +374,9 @@ def _build_panel_and_predict(
     # Fill any rare missing survey aggregates with conservative defaults
     for col in [
         "n_surveys", "naive_det_rate", "naive_any_det", "mean_score", "max_score",
+        "p90_score", "sum_top3_scores", "n_hits_gt_05", "n_hits_gt_07", "species_site_wave_score_zscore",
         "sum_events", "mean_effort", "mean_noise", "mean_obstruction", "mean_rain",
-        "frac_f2", "mean_p_detect", "miss_prob_prod", "log_miss_prob",
+        "frac_f2", "mean_p_detect", "mean_p0_detect", "miss_prob_prod", "log_miss_prob", "bayes_llr",
         "mean_sensor_rel", "mean_effort_x_rel", "mean_rain_x_obs", "f2_audio_frac",
         "audio_det_rate", "camera_det_rate", "audio_mean_score", "camera_mean_score",
     ]:
@@ -388,8 +418,9 @@ def _build_panel_and_predict(
         "canopy_fraction", "fragmentation", "disturbance_index", "water_availability", "canopy_delta",
         "audio_suitability", "camera_suitability", "conservation_weight",
         "n_surveys", "naive_det_rate", "naive_any_det", "mean_score", "max_score",
+        "p90_score", "sum_top3_scores", "n_hits_gt_05", "n_hits_gt_07", "species_site_wave_score_zscore",
         "sum_events", "mean_effort", "mean_noise", "mean_obstruction", "mean_rain",
-        "frac_f2", "mean_p_detect", "miss_prob_prod", "log_miss_prob",
+        "frac_f2", "mean_p_detect", "mean_p0_detect", "miss_prob_prod", "log_miss_prob", "bayes_llr",
         "mean_sensor_rel", "mean_effort_x_rel", "mean_rain_x_obs", "f2_audio_frac",
         "audio_det_rate", "camera_det_rate", "audio_mean_score", "camera_mean_score",
         "site_sp_mean_score", "site_sp_max_score", "site_sp_mean_det", "site_sp_min_miss",
@@ -398,15 +429,23 @@ def _build_panel_and_predict(
         "adjacent_any_det", "persistence_gap_signal", "site_sp_weighted_det", "canopy_x_suitability", "site_mean_suitability",
     ] + [c for c in panel.columns if c.startswith("reg_") or c.startswith("guild_")]
 
+    hab_cols_prior = [
+        "wave_num", "elevation_m", "initial_canopy", "initial_isolation",
+        "canopy_fraction", "fragmentation", "disturbance_index", "water_availability", "canopy_delta",
+        "audio_suitability", "camera_suitability", "conservation_weight", "canopy_x_suitability", "site_mean_suitability",
+    ] + [c for c in panel.columns if c.startswith("reg_") or c.startswith("guild_")]
+
     cal_df = panel[panel["is_cal"]].copy()
     cal_df["guild_sp_prior"] = 0.5
+    cal_df["bayes_psi"] = 0.5
     panel["guild_sp_prior"] = 0.5
-    feature_cols_with_prior = feature_cols + ["guild_sp_prior"]
+    panel["bayes_psi"] = 0.5
+    feature_cols_with_prior = feature_cols + ["guild_sp_prior", "bayes_psi"]
 
     y_cal = cal_df["occupied"].to_numpy(dtype=int)
     groups_cal = cal_df["site_id"].to_numpy()
 
-    # 5-fold GroupKFold (strictly grouped by site_id) on CAL with Out-of-Fold SpeciesxRegion Priors & Shallow Regularized Trees
+    # 5-fold GroupKFold (strictly grouped by site_id) on CAL with Out-of-Fold Habitat Prior + Exact Bayes Posterior
     gkf = GroupKFold(n_splits=5)
     oof_probs = np.zeros(len(cal_df), dtype=np.float64)
     train_fold_accs: List[float] = []
@@ -418,6 +457,13 @@ def _build_panel_and_predict(
         tr_sub["guild_sp_prior"] = [prior_map.get((s, r), global_prior) for s, r in zip(tr_sub["species_id"], tr_sub["region"])]
         va_sub["guild_sp_prior"] = [prior_map.get((s, r), global_prior) for s, r in zip(va_sub["species_id"], va_sub["region"])]
 
+        hab_clf = HistGradientBoostingClassifier(max_depth=3, min_samples_leaf=20, l2_regularization=1.5, random_state=random_state + fold_idx)
+        hab_clf.fit(tr_sub[hab_cols_prior].to_numpy(dtype=np.float32), y_cal[tr_idx])
+        psi_hab_tr = np.clip(hab_clf.predict_proba(tr_sub[hab_cols_prior].to_numpy(dtype=np.float32))[:, 1], 0.02, 0.98)
+        psi_hab_va = np.clip(hab_clf.predict_proba(va_sub[hab_cols_prior].to_numpy(dtype=np.float32))[:, 1], 0.02, 0.98)
+        tr_sub["bayes_psi"] = 1.0 / (1.0 + np.exp(-np.clip(np.log(psi_hab_tr / (1.0 - psi_hab_tr)) + tr_sub["bayes_llr"].to_numpy(), -12.0, 12.0)))
+        va_sub["bayes_psi"] = 1.0 / (1.0 + np.exp(-np.clip(np.log(psi_hab_va / (1.0 - psi_hab_va)) + va_sub["bayes_llr"].to_numpy(), -12.0, 12.0)))
+
         X_tr_f = tr_sub[feature_cols_with_prior].to_numpy(dtype=np.float32)
         X_va_f = va_sub[feature_cols_with_prior].to_numpy(dtype=np.float32)
         scaler = StandardScaler()
@@ -425,28 +471,35 @@ def _build_panel_and_predict(
         X_va_s = scaler.transform(X_va_f)
 
         gb = HistGradientBoostingClassifier(
-            max_depth=4, min_samples_leaf=15, learning_rate=0.05, max_iter=180, l2_regularization=1.0, random_state=random_state + fold_idx
+            max_depth=4, min_samples_leaf=15, learning_rate=0.05, max_iter=200, l2_regularization=1.0, random_state=random_state + fold_idx
         )
-        rf = RandomForestClassifier(
-            n_estimators=160, max_depth=6, min_samples_leaf=12, random_state=random_state + fold_idx, n_jobs=-1
+        et = ExtraTreesClassifier(
+            n_estimators=180, max_depth=8, min_samples_leaf=8, random_state=random_state + fold_idx, n_jobs=-1
         )
         lr = LogisticRegression(C=0.8, max_iter=600, random_state=random_state + fold_idx)
 
         gb.fit(X_tr_f, y_cal[tr_idx])
-        rf.fit(X_tr_f, y_cal[tr_idx])
+        et.fit(X_tr_f, y_cal[tr_idx])
         lr.fit(X_tr_s, y_cal[tr_idx])
 
-        p_tr_f = 0.50 * gb.predict_proba(X_tr_f)[:, 1] + 0.30 * rf.predict_proba(X_tr_f)[:, 1] + 0.20 * lr.predict_proba(X_tr_s)[:, 1]
+        p_tr_f = 0.50 * gb.predict_proba(X_tr_f)[:, 1] + 0.30 * et.predict_proba(X_tr_f)[:, 1] + 0.20 * lr.predict_proba(X_tr_s)[:, 1]
         train_fold_accs.append(float(accuracy_score(y_cal[tr_idx], (p_tr_f >= 0.5).astype(int))))
 
-        p_va = 0.50 * gb.predict_proba(X_va_f)[:, 1] + 0.30 * rf.predict_proba(X_va_f)[:, 1] + 0.20 * lr.predict_proba(X_va_s)[:, 1]
+        p_va = 0.50 * gb.predict_proba(X_va_f)[:, 1] + 0.30 * et.predict_proba(X_va_f)[:, 1] + 0.20 * lr.predict_proba(X_va_s)[:, 1]
         oof_probs[va_idx] = p_va
 
-    # Populate full CAL prior for bootstrap ensemble (still 0 BLIND leakage)
+    # Populate full CAL prior & Bayes posterior for bootstrap ensemble (still 0 BLIND leakage)
     full_prior_map = cal_df.groupby(["species_id", "region"])["occupied"].mean().to_dict()
     global_cal_prior = float(cal_df["occupied"].mean())
     cal_df["guild_sp_prior"] = [full_prior_map.get((s, r), global_cal_prior) for s, r in zip(cal_df["species_id"], cal_df["region"])]
     panel["guild_sp_prior"] = [full_prior_map.get((s, r), global_cal_prior) for s, r in zip(panel["species_id"], panel["region"])]
+
+    hab_clf_full = HistGradientBoostingClassifier(max_depth=3, min_samples_leaf=20, l2_regularization=1.5, random_state=random_state)
+    hab_clf_full.fit(cal_df[hab_cols_prior].to_numpy(dtype=np.float32), y_cal)
+    psi_hab_all = np.clip(hab_clf_full.predict_proba(panel[hab_cols_prior].to_numpy(dtype=np.float32))[:, 1], 0.02, 0.98)
+    panel["bayes_psi"] = 1.0 / (1.0 + np.exp(-np.clip(np.log(psi_hab_all / (1.0 - psi_hab_all)) + panel["bayes_llr"].to_numpy(), -12.0, 12.0)))
+    cal_df = panel[panel["is_cal"]].copy()
+
     X_cal = cal_df[feature_cols_with_prior].to_numpy(dtype=np.float32)
     X_all = panel[feature_cols_with_prior].to_numpy(dtype=np.float32)
 
