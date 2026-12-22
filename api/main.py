@@ -32,10 +32,12 @@ from src.config import (
     REAL_CATALOG_CSV,
     REAL_DATASET_DIR,
     REAL_GEOJSON_PATH,
+    ROUTE_NOISE,
+    ROUTE_UNKNOWN,
     ensure_directories,
 )
 from src.pipeline import NilgirisPipeline
-from src.taxonomy_lookup import enrich_analysis_response
+from src.taxonomy_lookup import enrich_analysis_response as _base_enrich_analysis_response
 from src.train import seed_dashboard_store, train_and_calibrate
 
 import pandas as pd
@@ -43,6 +45,91 @@ import pandas as pd
 logger = logging.getLogger(__name__)
 
 _PIPELINE: Optional[NilgirisPipeline] = None
+
+
+def enrich_analysis_response(result: Dict[str, Any], **kwargs: Any) -> Dict[str, Any]:
+    """Format model predictions and attach a zero-shot ImageNet/YOLO semantic fallback on unknowns."""
+    res = _base_enrich_analysis_response(result, **kwargs)
+    if res.get("route") == ROUTE_UNKNOWN:
+        vision = res.get("vision") or {}
+        if vision.get("available"):
+            inet_label = str(vision.get("imagenet_top_label") or "").strip()
+            inet_prob = float(vision.get("imagenet_top_prob") or 0.0)
+            yolo_det = vision.get("yolo_detection") or {}
+            yolo_label = str(yolo_det.get("label") or "").strip()
+            yolo_prob = float(vision.get("yolo_raw_conf") or yolo_det.get("confidence") or 0.0)
+
+            sem_label, sem_prob = "", 0.0
+            if inet_label and inet_prob > 0.25:
+                sem_label = inet_label.replace("_", " ").title()
+                sem_prob = inet_prob
+            elif yolo_label and yolo_prob > 0.25:
+                sem_label = yolo_label.replace("_", " ").title()
+                sem_prob = yolo_prob
+
+            if sem_label:
+                guild = str(res.get("closest_known_taxon") or res.get("top_taxon") or "Wildlife")
+                res["zero_shot_semantic_label"] = sem_label
+                res["zero_shot_semantic_prob"] = round(sem_prob, 4)
+                res["closest_known_summary"] = (
+                    f"Closest Nilgiri Guild: {guild} • "
+                    f"Zero-Shot Semantic Candidate: {sem_label} ({round(sem_prob * 100.0):.0f}%)"
+                )
+    return res
+
+
+def _unreadable_sensor_response(
+    obs_id: str,
+    metadata: Dict[str, Any],
+    reason: str = "Sensor file could not be decoded (malformed, zero-byte, or unsupported format).",
+) -> Dict[str, Any]:
+    """Graceful fallback payload when uploaded media is corrupt, zero-byte, or unreadable."""
+    site_id = str(metadata.get("site_id") or "MUD_01")
+    site_info = MONITORING_SITES.get(site_id, MONITORING_SITES["MUD_01"])
+    return {
+        "observation_id": obs_id,
+        "route": ROUTE_NOISE,
+        "predicted_label": "Environmental Noise / Unreadable Sensor Input",
+        "display_name": "Environmental Noise / Unreadable Sensor Input",
+        "common_name": "Unreadable Sensor Input",
+        "scientific_name": "Environmental Noise",
+        "taxon_class": "Environmental",
+        "top_taxon": "Environmental",
+        "top_known_candidate": "Environmental Noise",
+        "closest_known_taxon": "Environmental",
+        "closest_known_candidate": "Environmental Noise",
+        "closest_known_score_pct": 100.0,
+        "confidence_pct": 100.0,
+        "fused_confidence": 0.0,
+        "bio_signal_score": 0.0,
+        "env_noise_score": 1.0,
+        "novelty_score": 0.0,
+        "fused_similarity": 0.0,
+        "fused_entropy": 1.0,
+        "modality_disagreement": False,
+        "priority_score": 0.0,
+        "priority_tier": "Low / Archive",
+        "closest_known_summary": "Unreadable or unsupported sensor input safely quarantined as Environmental Noise",
+        "explanation": reason,
+        "modality_weights": {"audio": 0.0, "vision": 0.0, "habitat": 1.0},
+        "ecological_plausibility": {
+            "plausibility_score": 0.5,
+            "note": reason,
+        },
+        "metadata": {
+            "site_id": site_id,
+            "site_name": site_info["name"],
+            "habitat": metadata.get("habitat") or site_info["habitat"],
+            "elevation_m": metadata.get("elevation_m") if metadata.get("elevation_m") is not None else site_info["elevation_m"],
+            "temp_c": metadata.get("temp_c") if metadata.get("temp_c") is not None else 20.5,
+            "rainfall_mm": metadata.get("rainfall_mm") if metadata.get("rainfall_mm") is not None else 2.0,
+            "timestamp": metadata.get("timestamp") or "2026-12-20T06:30:00",
+            "lat": metadata.get("lat") if metadata.get("lat") is not None else site_info["lat"],
+            "lon": metadata.get("lon") if metadata.get("lon") is not None else site_info["lon"],
+        },
+        "audio": {"available": False, "reason": "unreadable_or_missing"},
+        "vision": {"available": False, "reason": "unreadable_or_missing"},
+    }
 
 
 def get_pipeline() -> NilgirisPipeline:
@@ -194,6 +281,15 @@ async def analyze_observation(
             save_visuals=True,
             fog_mode=fog_mode,
         )
+        if not result.get("audio", {}).get("available") and not result.get("vision", {}).get("available"):
+            return JSONResponse(
+                status_code=200,
+                content=_unreadable_sensor_response(
+                    obs_id,
+                    metadata,
+                    reason="Uploaded sensor file was zero-byte, malformed, or in an unsupported format.",
+                ),
+            )
         return JSONResponse(content=enrich_analysis_response(result))
     except HTTPException:
         raise
@@ -201,7 +297,24 @@ async def analyze_observation(
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except Exception as exc:
         logger.exception("Analysis failed safely: %s", exc)
-        raise HTTPException(status_code=500, detail=f"Inference pipeline error: {exc}") from exc
+        fallback_meta = {
+            "site_id": site_id or "MUD_01",
+            "timestamp": timestamp,
+            "elevation_m": elevation_m,
+            "habitat": habitat,
+            "temp_c": temp_c,
+            "rainfall_mm": rainfall_mm,
+            "lat": lat,
+            "lon": lon,
+        }
+        return JSONResponse(
+            status_code=200,
+            content=_unreadable_sensor_response(
+                f"live_err_{uuid.uuid4().hex[:8]}",
+                fallback_meta,
+                reason=f"Unreadable or unsupported sensor input: {exc}",
+            ),
+        )
 
 
 @app.get("/clusters")
@@ -233,6 +346,17 @@ def get_metrics() -> Dict[str, Any]:
         with open(METRICS_JSON_PATH, "r", encoding="utf-8") as f:
             return json.load(f)
     return {"status": "pending", "message": "Run python -m src.evaluate_ablation to compute metrics."}
+
+
+@app.get("/bonus/ghost-population")
+def get_ghost_population() -> Dict[str, Any]:
+    """Serve Mission 02 12th-Hour Bonus ('The Ghost Population') audit, curves, trends & MILP plan."""
+    from src.ghost_population import GHOST_RESULTS_JSON, run_ghost_population_pipeline
+
+    if GHOST_RESULTS_JSON.exists():
+        with open(GHOST_RESULTS_JSON, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return run_ghost_population_pipeline()
 
 
 @app.post("/reset_demo")

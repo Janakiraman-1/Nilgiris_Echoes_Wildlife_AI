@@ -180,8 +180,21 @@ class TestMission02Pipeline(unittest.TestCase):
             self.assertEqual(r_u.status_code, 200)
             ju = r_u.json()
             self.assertEqual(ju["route"], exp_route)
-            self.assertIn("Closest Known Taxon:", ju["closest_known_summary"])
+            if exp_route == ROUTE_UNKNOWN and ju.get("zero_shot_semantic_label"):
+                self.assertIn("Closest Nilgiri Guild:", ju["closest_known_summary"])
+                self.assertIn("Zero-Shot Semantic Candidate:", ju["closest_known_summary"])
+            else:
+                self.assertIn("Closest Known Taxon:", ju["closest_known_summary"])
             self.assertGreater(ju["closest_known_score_pct"], 0.0)
+
+        # Malformed / zero-byte upload gracefully returns Environmental Noise instead of HTTP 500
+        r_empty = self.client.post(
+            "/analyze",
+            files={"image_file": ("empty.jpg", b"", "image/jpeg")},
+            data={"persist": "false"},
+        )
+        self.assertEqual(r_empty.status_code, 200)
+        self.assertEqual(r_empty.json()["predicted_label"], "Environmental Noise / Unreadable Sensor Input")
 
         # 3. Live uploads using anonymized filenames (zero filename rules; verifies pure 2360-dim semantic learning)
         # Tests unseen 20% test images for Elephant, Gaur, Sambar_Deer, Tiger, Wild_Boar, plus Peacock
@@ -242,7 +255,43 @@ class TestMission02Pipeline(unittest.TestCase):
             self.assertEqual(r_unk_live.status_code, 200)
             ju_live = r_unk_live.json()
             self.assertEqual(ju_live["route"], ROUTE_UNKNOWN, f"{h_img.name}: {ju_live}")
-            self.assertIn("Closest Known Taxon:", ju_live["closest_known_summary"])
+            if ju_live.get("zero_shot_semantic_label"):
+                self.assertIn("Closest Nilgiri Guild:", ju_live["closest_known_summary"])
+                self.assertIn("Zero-Shot Semantic Candidate:", ju_live["closest_known_summary"])
+            else:
+                self.assertIn("Closest Known Taxon:", ju_live["closest_known_summary"])
+
+    def test_07_ghost_population_bonus_and_milp_constraints(self) -> None:
+        from src.ghost_population import GHOST_RESULTS_JSON, SELECTED_SITES_CSV
+
+        self.assertTrue(GHOST_RESULTS_JSON.exists(), "Run python -m src.ghost_population first.")
+        self.assertTrue(SELECTED_SITES_CSV.exists())
+
+        r_bonus = self.client.get("/bonus/ghost-population")
+        self.assertEqual(r_bonus.status_code, 200)
+        jb = r_bonus.json()
+
+        cm = jb["cal_validation_metrics"]
+        self.assertEqual(cm["n_cal_sites"], 60)
+        self.assertEqual(cm["n_blind_sites"], 60)
+        self.assertGreater(cm["cal_groupkfold_auroc"], 0.85)
+
+        milp = jb["site_selection_milp"]
+        self.assertEqual(milp["status"], "optimal")
+        self.assertLessEqual(milp["total_cost"], 30)
+        for reg, cnt in milp["region_selection_counts"].items():
+            self.assertGreaterEqual(cnt, 2, f"Region {reg} selected < 2 sites")
+
+        # Verify selected sites are strictly from BLIND (none in CAL reference_occupancy)
+        ref_sites = set(pd.read_csv(BASE_DIR / "bonus_dataset" / "reference_occupancy.csv")["site_id"].astype(str).str.strip().str.upper())
+        sel_sites = {s["site_id"] for s in milp["selected_sites"]}
+        self.assertEqual(len(ref_sites & sel_sites), 0, "MILP selected a CAL site instead of BLIND!")
+
+        # Verify dashboard HTML includes the Ghost Population (Bonus) tab
+        r_home = self.client.get("/")
+        self.assertEqual(r_home.status_code, 200)
+        self.assertIn("view-ghost", r_home.text)
+        self.assertIn("Ghost Population (Bonus)", r_home.text)
 
 
 if __name__ == "__main__":
