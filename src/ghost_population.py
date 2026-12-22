@@ -17,7 +17,9 @@ from typing import Any, Dict, List, Tuple
 import numpy as np
 import pandas as pd
 from scipy.optimize import Bounds, LinearConstraint, milp
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
+from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, brier_score_loss, log_loss, roc_auc_score
 from sklearn.model_selection import GroupKFold
@@ -247,8 +249,16 @@ def _build_panel_and_predict(
     rep["suitability_for_mod"] = np.where(
         rep["is_audio"] > 0.5, rep["audio_suitability"], rep["camera_suitability"]
     )
+    # Explicit sensor-environment interaction features
+    rep["sensor_reliability"] = (
+        (1.0 - rep["noise_index"]) * (1.0 - rep["obstruction_index"]) * (1.0 - 0.5 * rep["rain_index"])
+    ).clip(0.0, 1.0)
+    rep["effort_x_reliability"] = rep["effort_ratio"] * rep["sensor_reliability"]
+    rep["rain_x_obstruction"] = rep["rain_index"] * rep["obstruction_index"]
+    rep["firmware_x_modality"] = rep["is_f2"] * rep["is_audio"]
+    rep["suitability_x_reliability"] = rep["suitability_for_mod"] * rep["sensor_reliability"]
 
-    # Stage A: Detection probability p_{s,i,t,v} = P(detect | occupied=1) fitted strictly on CAL occupied=1
+    # Stage A: Calibrated nonlinear detection model p_{s,i,t,v} = P(detect | occupied=1) on CAL
     rep_cal_occ = rep.merge(ref, on=["site_id", "species_id", "wave"], how="inner")
     rep_occ_pos = rep_cal_occ[rep_cal_occ["occupied"] == 1].copy()
 
@@ -262,14 +272,21 @@ def _build_panel_and_predict(
         "suitability_for_mod",
         "is_dawn",
         "is_night",
+        "sensor_reliability",
+        "effort_x_reliability",
+        "rain_x_obstruction",
+        "firmware_x_modality",
+        "suitability_x_reliability",
     ]
-    det_scaler = StandardScaler()
-    X_det_tr = det_scaler.fit_transform(rep_occ_pos[det_feat_cols].to_numpy(dtype=np.float32))
+    X_det_tr = rep_occ_pos[det_feat_cols].to_numpy(dtype=np.float32)
     y_det_tr = rep_occ_pos["reported_detection"].to_numpy(dtype=int)
-    det_clf = LogisticRegression(C=1.5, max_iter=500, random_state=random_state)
+    base_det = HistGradientBoostingClassifier(
+        max_depth=4, learning_rate=0.06, max_iter=150, l2_regularization=1.0, random_state=random_state
+    )
+    det_clf = CalibratedClassifierCV(base_det, method="isotonic", cv=5)
     det_clf.fit(X_det_tr, y_det_tr)
 
-    X_det_all = det_scaler.transform(rep[det_feat_cols].to_numpy(dtype=np.float32))
+    X_det_all = rep[det_feat_cols].to_numpy(dtype=np.float32)
     rep["p_detect_est"] = np.clip(det_clf.predict_proba(X_det_all)[:, 1], 0.01, 0.99)
     rep["one_minus_p"] = 1.0 - rep["p_detect_est"]
     rep["weighted_score"] = rep["model_score"] * rep["effort_ratio"]
@@ -295,6 +312,10 @@ def _build_panel_and_predict(
         frac_f2=("is_f2", "mean"),
         mean_p_detect=("p_detect_est", "mean"),
         miss_prob_prod=("one_minus_p", "prod"),
+        mean_sensor_rel=("sensor_reliability", "mean"),
+        mean_effort_x_rel=("effort_x_reliability", "mean"),
+        mean_rain_x_obs=("rain_x_obstruction", "mean"),
+        f2_audio_frac=("firmware_x_modality", "mean"),
         audio_det_rate=("audio_det", "mean"),
         camera_det_rate=("camera_det", "mean"),
         audio_mean_score=("audio_score", "mean"),
@@ -326,6 +347,7 @@ def _build_panel_and_predict(
         "n_surveys", "naive_det_rate", "naive_any_det", "mean_score", "max_score",
         "sum_events", "mean_effort", "mean_noise", "mean_obstruction", "mean_rain",
         "frac_f2", "mean_p_detect", "miss_prob_prod", "log_miss_prob",
+        "mean_sensor_rel", "mean_effort_x_rel", "mean_rain_x_obs", "f2_audio_frac",
         "audio_det_rate", "camera_det_rate", "audio_mean_score", "camera_mean_score",
     ]:
         panel[col] = panel[col].fillna(0.0 if col != "miss_prob_prod" else 1.0)
@@ -355,6 +377,7 @@ def _build_panel_and_predict(
         "n_surveys", "naive_det_rate", "naive_any_det", "mean_score", "max_score",
         "sum_events", "mean_effort", "mean_noise", "mean_obstruction", "mean_rain",
         "frac_f2", "mean_p_detect", "miss_prob_prod", "log_miss_prob",
+        "mean_sensor_rel", "mean_effort_x_rel", "mean_rain_x_obs", "f2_audio_frac",
         "audio_det_rate", "camera_det_rate", "audio_mean_score", "camera_mean_score",
         "site_sp_mean_score", "site_sp_max_score", "site_sp_mean_det", "site_sp_min_miss",
         "prev_score", "next_score", "prev_det", "next_det",
@@ -393,19 +416,31 @@ def _build_panel_and_predict(
         )
         oof_probs[va_idx] = p_va
 
-    oof_probs = np.clip(oof_probs, 1e-4, 1.0 - 1e-4)
+    # Nested out-of-fold Platt (sigmoid) probability calibration strictly within CAL sites (0 BLIND leakage)
+    eps = 1e-5
+    oof_logits = np.log(np.clip(oof_probs, eps, 1.0 - eps) / (1.0 - np.clip(oof_probs, eps, 1.0 - eps))).reshape(-1, 1)
+    oof_cal_probs = np.zeros(len(cal_df), dtype=np.float64)
+    for tr_idx, va_idx in gkf.split(X_cal, y_cal, groups_cal):
+        platt_fold = LogisticRegression(max_iter=300, random_state=random_state)
+        platt_fold.fit(oof_logits[tr_idx], y_cal[tr_idx])
+        oof_cal_probs[va_idx] = platt_fold.predict_proba(oof_logits[va_idx])[:, 1]
+
+    oof_cal_probs = np.clip(oof_cal_probs, 1e-4, 1.0 - 1e-4)
     cal_metrics = {
         "n_cal_sites": len(cal_sites),
         "n_blind_sites": len(blind_sites),
         "n_cal_rows": int(len(cal_df)),
-        "cal_groupkfold_auroc": round(float(roc_auc_score(y_cal, oof_probs)), 4),
-        "cal_groupkfold_accuracy": round(float(accuracy_score(y_cal, (oof_probs >= 0.5).astype(int))), 4),
-        "cal_groupkfold_brier": round(float(brier_score_loss(y_cal, oof_probs)), 4),
-        "cal_groupkfold_logloss": round(float(log_loss(y_cal, oof_probs)), 4),
+        "cal_groupkfold_auroc": round(float(roc_auc_score(y_cal, oof_cal_probs)), 4),
+        "cal_groupkfold_accuracy": round(float(accuracy_score(y_cal, (oof_cal_probs >= 0.5).astype(int))), 4),
+        "cal_groupkfold_brier": round(float(brier_score_loss(y_cal, oof_cal_probs)), 4),
+        "cal_groupkfold_logloss": round(float(log_loss(y_cal, oof_cal_probs)), 4),
         "stage_a_detection_cal_auroc": round(
             float(roc_auc_score(y_det_tr, det_clf.predict_proba(X_det_tr)[:, 1])), 4
         ),
     }
+
+    global_platt = LogisticRegression(max_iter=300, random_state=random_state)
+    global_platt.fit(oof_logits, y_cal)
 
     # Bootstrap site-clustered ensemble strictly on CAL sites for BLIND uncertainty estimation
     unique_cal_sites = sorted(cal_sites)
@@ -442,7 +477,9 @@ def _build_panel_and_predict(
             + 0.20 * lr.predict_proba(X_all_s)[:, 1]
         )
 
-    psi_hat = np.clip(np.mean(boot_preds, axis=0), 0.0, 1.0)
+    raw_psi_hat = np.clip(np.mean(boot_preds, axis=0), eps, 1.0 - eps)
+    raw_logits = np.log(raw_psi_hat / (1.0 - raw_psi_hat)).reshape(-1, 1)
+    psi_hat = np.clip(global_platt.predict_proba(raw_logits)[:, 1], 0.0, 1.0)
     psi_sd = np.std(boot_preds, axis=0)
     panel["psi_hat"] = np.round(psi_hat, 4)
     panel["psi_sd"] = np.round(psi_sd, 4)

@@ -20,6 +20,11 @@ import torch.nn as nn
 from PIL import Image
 from torchvision import models, transforms
 
+try:
+    _IMAGENET_CATEGORIES: List[str] = list(models.EfficientNet_B0_Weights.IMAGENET1K_V1.meta.get("categories", []))
+except Exception:
+    _IMAGENET_CATEGORIES = []
+
 from src.config import OUTPUTS_DIR, YOLO_WEIGHTS_PATH
 from src.metric_head import predict_probs_with_bundle
 
@@ -114,6 +119,7 @@ class VisionAnalyzer:
         self.imagenet_dim = 1000
         self.yolo_dim = 80
         self.emb_dim = self.raw_backbone_dim + self.imagenet_dim + self.yolo_dim
+        self._last_imagenet_top: Tuple[str, float] = ("", 0.0)
         self.yolo = self._load_local_yolo()
         self._cam_model: Optional[_CamWrapper] = None
         self._init_cam_wrapper()
@@ -257,6 +263,18 @@ class VisionAnalyzer:
         inet_vec = inet_probs.squeeze(0).cpu().numpy().astype(np.float32)
         coco_vec = np.asarray(coco_probs, dtype=np.float32).reshape(self.yolo_dim)
 
+        if inet_vec.size > 0:
+            top_inet_idx = int(np.argmax(inet_vec))
+            top_inet_prob = float(inet_vec[top_inet_idx])
+            top_inet_label = (
+                _IMAGENET_CATEGORIES[top_inet_idx]
+                if top_inet_idx < len(_IMAGENET_CATEGORIES)
+                else f"imagenet_{top_inet_idx}"
+            )
+            self._last_imagenet_top = (top_inet_label, top_inet_prob)
+        else:
+            self._last_imagenet_top = ("", 0.0)
+
         combined = np.concatenate([pooled_vec, inet_vec, coco_vec]).astype(np.float32)
         combined /= float(np.linalg.norm(combined)) + 1e-8
         return combined, tensor
@@ -339,7 +357,7 @@ class VisionAnalyzer:
                 "original_url": None,
             }
 
-        bgr = cv2.imread(str(image_path))
+        bgr = cv2.imread(str(image_path), cv2.IMREAD_COLOR)
         if bgr is None or bgr.size == 0:
             return {
                 "available": False,
@@ -353,11 +371,18 @@ class VisionAnalyzer:
                 "confidence": 0.0,
                 "entropy": 1.0,
                 "yolo_detection": None,
+                "imagenet_top_label": "",
+                "imagenet_top_prob": 0.0,
+                "yolo_raw_conf": 0.0,
                 "quality_metrics": {},
                 "gradcam_path": None,
                 "gradcam_url": None,
                 "original_url": None,
             }
+        if bgr.ndim == 2:
+            bgr = cv2.cvtColor(bgr, cv2.COLOR_GRAY2BGR)
+        elif bgr.dtype != np.uint8:
+            bgr = np.clip(bgr, 0, 255).astype(np.uint8)
 
         q_metrics = assess_image_quality(bgr)
         yolo_box, yolo_conf, yolo_label, coco_probs = self._detect_box_and_coco_probs(bgr)
@@ -379,7 +404,28 @@ class VisionAnalyzer:
             if (cx2 - cx1) > 24 and (cy2 - cy1) > 24:
                 target_bgr = bgr[cy1:cy2, cx1:cx2]
 
-        emb, tensor = self._extract_embedding(target_bgr, coco_probs=coco_probs)
+        emb_orig, tensor = self._extract_embedding(target_bgr, coco_probs=coco_probs)
+        orig_inet_top = self._last_imagenet_top
+
+        # 3-view deterministic Test-Time Augmentation (original + horizontal flip + 82% center crop)
+        h_t, w_t = target_bgr.shape[:2]
+        tta_vecs = [emb_orig]
+        try:
+            flip_bgr = cv2.flip(target_bgr, 1)
+            emb_flip, _ = self._extract_embedding(flip_bgr, coco_probs=coco_probs)
+            tta_vecs.append(emb_flip)
+            if h_t >= 48 and w_t >= 48:
+                my, mx = int(h_t * 0.09), int(w_t * 0.09)
+                crop_bgr = target_bgr[my : h_t - my, mx : w_t - mx]
+                if crop_bgr.size > 0:
+                    emb_crop, _ = self._extract_embedding(crop_bgr, coco_probs=coco_probs)
+                    tta_vecs.append(emb_crop)
+        except Exception as exc:
+            logger.debug("Vision TTA view fallback: %s", exc)
+
+        self._last_imagenet_top = orig_inet_top
+        emb = np.mean(np.stack(tta_vecs, axis=0), axis=0).astype(np.float32)
+        emb /= float(np.linalg.norm(emb)) + 1e-8
 
         # Predict species & animal-vs-empty salience from trained vision head
         probs: Dict[str, float] = {}
@@ -440,6 +486,9 @@ class VisionAnalyzer:
                 "confidence": round(yolo_conf, 4),
                 "box": yolo_box,
             },
+            "imagenet_top_label": self._last_imagenet_top[0],
+            "imagenet_top_prob": round(float(self._last_imagenet_top[1]), 4),
+            "yolo_raw_conf": round(float(np.max(coco_probs)), 4) if coco_probs.size else 0.0,
             "quality_metrics": q_metrics,
             "gradcam_path": gradcam_path,
             "gradcam_url": gradcam_url,

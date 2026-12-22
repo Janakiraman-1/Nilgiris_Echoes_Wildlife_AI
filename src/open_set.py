@@ -98,6 +98,27 @@ def _nearest_prototype(emb: np.ndarray, centroids: Dict[str, np.ndarray]) -> tup
     return max(0.0, best_sim), best_name
 
 
+def _mahalanobis_similarity(
+    emb: np.ndarray,
+    class_means: Dict[str, np.ndarray],
+    precision: Optional[np.ndarray],
+    maha_scale: float = 1.0,
+) -> float:
+    """Compute bounded [0, 1] class-conditional Mahalanobis similarity in projection space."""
+    if not class_means or precision is None or emb.size == 0:
+        return 0.0
+    best_dist = float("inf")
+    for mean_vec in class_means.values():
+        diff = emb - mean_vec
+        dist2 = float(diff @ precision @ diff)
+        dist = float(np.sqrt(max(0.0, dist2)))
+        if dist < best_dist:
+            best_dist = dist
+    if not np.isfinite(best_dist):
+        return 0.0
+    return float(np.exp(-max(0.0, best_dist - 0.8 * maha_scale) / max(1e-3, maha_scale * 2.5)))
+
+
 def _rollup_taxon_probs(
     probs: Dict[str, float],
     taxon_classes: List[str],
@@ -229,8 +250,31 @@ def route_observation(
         v_dim = v_proj_bundle["metric_cfg"]["proj_dim"] if v_proj_bundle and v_proj_bundle.get("metric_cfg") else len(v_emb_raw)
         v_emb_norm = np.zeros(v_dim, dtype=np.float32)
 
-    audio_sim, nearest_a_sp = _nearest_prototype(a_emb_norm, open_set_model.get("audio_centroids", {})) if audio_avail else (0.0, None)
-    vision_sim, nearest_v_sp = _nearest_prototype(v_emb_norm, open_set_model.get("vision_centroids", {})) if vision_avail else (0.0, None)
+    audio_cos_sim, nearest_a_sp = _nearest_prototype(a_emb_norm, open_set_model.get("audio_centroids", {})) if audio_avail else (0.0, None)
+    vision_cos_sim, nearest_v_sp = _nearest_prototype(v_emb_norm, open_set_model.get("vision_centroids", {})) if vision_avail else (0.0, None)
+
+    audio_maha_sim = (
+        _mahalanobis_similarity(
+            a_emb_norm,
+            open_set_model.get("audio_centroids", {}),
+            open_set_model.get("audio_precision"),
+            float(open_set_model.get("audio_maha_scale", 1.0)),
+        )
+        if audio_avail and open_set_model.get("audio_precision") is not None
+        else audio_cos_sim
+    )
+    vision_maha_sim = (
+        _mahalanobis_similarity(
+            v_emb_norm,
+            open_set_model.get("vision_centroids", {}),
+            open_set_model.get("vision_precision"),
+            float(open_set_model.get("vision_maha_scale", 1.0)),
+        )
+        if vision_avail and open_set_model.get("vision_precision") is not None
+        else vision_cos_sim
+    )
+    audio_sim = float(0.85 * audio_cos_sim + 0.15 * audio_maha_sim) if audio_avail else 0.0
+    vision_sim = float(0.85 * vision_cos_sim + 0.15 * vision_maha_sim) if vision_avail else 0.0
 
     # Fine-grained species centroid similarity
     raw_v_sim, raw_v_sp = _nearest_prototype(v_emb_raw, open_set_model.get("vision_species_centroids", {})) if vision_avail else (0.0, None)

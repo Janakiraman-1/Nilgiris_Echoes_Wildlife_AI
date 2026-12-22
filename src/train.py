@@ -50,6 +50,23 @@ def _compute_centroids(embeddings: np.ndarray, labels: List[str], classes: List[
     return centroids
 
 
+def _fit_tied_precision(
+    embs: np.ndarray, labels: List[str], centroids: Dict[str, np.ndarray], reg: float = 0.08
+) -> Tuple[np.ndarray, float]:
+    """Fit regularized class-conditional tied precision matrix and median known distance."""
+    dim = embs.shape[1]
+    residuals = np.array([e - centroids.get(lbl, np.zeros(dim, dtype=np.float32)) for e, lbl in zip(embs, labels)], dtype=np.float64)
+    cov = np.cov(residuals, rowvar=False) if len(residuals) > 2 else np.eye(dim, dtype=np.float64)
+    cov = np.atleast_2d(cov) + reg * np.eye(dim, dtype=np.float64)
+    precision = np.linalg.pinv(cov).astype(np.float32)
+    dists = []
+    for e in embs:
+        best_d = min(float(np.sqrt(max(0.0, (e - c) @ precision @ (e - c)))) for c in centroids.values())
+        dists.append(best_d)
+    scale = float(np.median(dists)) if dists else 1.0
+    return precision, max(0.5, scale)
+
+
 def _calibrate_temperature_on_validation(
     bundle: Dict[str, Any],
     X_val: np.ndarray,
@@ -217,27 +234,37 @@ def train_and_calibrate(force_extract: bool = False) -> Dict[str, Any]:
     bio_noise_p90 = float(np.percentile(blended_oof[y_tr_bin == 0], 90))
     bio_gate = round(float(np.clip(0.5 * (bio_wild_p15 + bio_noise_p90), 0.34, 0.48)), 4)
 
-    # Calibrate audio open-set gates strictly from train centroids (no unknown_pool leakage)
+    # Calibrate audio & vision precision matrices + hybrid Cosine-Mahalanobis open-set gates strictly from train
     tr_a_probs = predict_probs_with_bundle(audio_head, a_embs[tr_aud_mask])
     tr_a_confs = np.max(tr_a_probs, axis=1)
     tr_a_proj = project_with_bundle(a_proj_bundle, a_embs[tr_aud_mask])
-    tr_a_sims = np.array([max(np.dot(vec, c) for c in audio_centroids.values()) for vec in tr_a_proj])
+    audio_precision, audio_maha_scale = _fit_tied_precision(tr_a_proj, target[tr_aud_mask].tolist(), audio_centroids)
+    tr_a_sims = np.array([
+        0.85 * max(np.dot(vec, c) for c in audio_centroids.values())
+        + 0.15 * max(float(np.exp(-max(0.0, np.sqrt(max(0.0, (vec - c) @ audio_precision @ (vec - c))) - 0.8 * audio_maha_scale) / (audio_maha_scale * 2.5))) for c in audio_centroids.values())
+        for vec in tr_a_proj
+    ])
     audio_conf_gate = round(float(np.clip(np.percentile(tr_a_confs, 10) - 0.14, 0.52, 0.78)), 4)
-    audio_sim_gate = round(float(np.clip(np.percentile(tr_a_sims, 10) - 0.08, 0.56, 0.80)), 4)
+    audio_sim_gate = round(float(np.clip(np.percentile(tr_a_sims, 10) - 0.08, 0.52, 0.78)), 4)
 
     # Calibrate open-set vision gates from train OOF/centroid floor + validation without unknown_pool leakage
     tr_v_probs = predict_probs_with_bundle(vision_head, v_embs[tr_img_mask])
     tr_v_confs = np.max(tr_v_probs, axis=1)
     tr_v_proj = project_with_bundle(v_proj_bundle, v_embs[tr_img_mask])
-    tr_v_sims = np.array([max(np.dot(vec, c) for c in vision_centroids.values()) for vec in tr_v_proj])
+    vision_precision, vision_maha_scale = _fit_tied_precision(tr_v_proj, target[tr_img_mask].tolist(), vision_centroids)
+    tr_v_sims = np.array([
+        0.85 * max(np.dot(vec, c) for c in vision_centroids.values())
+        + 0.15 * max(float(np.exp(-max(0.0, np.sqrt(max(0.0, (vec - c) @ vision_precision @ (vec - c))) - 0.8 * vision_maha_scale) / (vision_maha_scale * 2.5))) for c in vision_centroids.values())
+        for vec in tr_v_proj
+    ])
     val_v_probs = predict_probs_with_bundle(vision_head, v_embs[val_img_mask])
     val_v_conf = float(np.max(val_v_probs[0])) if len(val_v_probs) else 0.72
 
     # Conservative open-set gate sits slightly below the tightest known training exemplar
-    sim_floor = float(np.min(tr_v_sims)) if len(tr_v_sims) else 0.90
+    sim_floor = float(np.min(tr_v_sims)) if len(tr_v_sims) else 0.86
     conf_floor = float(np.min(tr_v_confs)) if len(tr_v_confs) else 0.88
     vision_conf_gate = round(float(np.clip(min(conf_floor - 0.04, val_v_conf - 0.03), 0.82, 0.885)), 4)
-    vision_sim_gate = round(float(np.clip(sim_floor - 0.04, 0.78, 0.888)), 4)
+    vision_sim_gate = round(float(np.clip(sim_floor - 0.05, 0.74, 0.86)), 4)
 
     all_classes = sorted(set(audio_classes) | set(vision_classes))
     taxon_classes = sorted(set(target_to_taxon.values()) | {"Aves", "Mammalia", "Amphibia", "Insecta", "Squamata"})
@@ -255,6 +282,10 @@ def train_and_calibrate(force_extract: bool = False) -> Dict[str, Any]:
         "vision_proj_bundle": v_proj_bundle,
         "audio_centroids": audio_centroids,
         "vision_centroids": vision_centroids,
+        "audio_precision": audio_precision,
+        "audio_maha_scale": audio_maha_scale,
+        "vision_precision": vision_precision,
+        "vision_maha_scale": vision_maha_scale,
         "audio_species_centroids": audio_species_centroids,
         "vision_species_centroids": vision_species_centroids,
         "temperatures": {"audio": audio_head["temperature"], "vision": vision_head["temperature"]},

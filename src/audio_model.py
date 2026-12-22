@@ -509,7 +509,48 @@ class AudioAnalyzer:
             }
 
         wave, sr = load_wav_audio(audio_path)
-        emb, metrics = extract_acoustic_features(wave, sr)
+        # Multi-window peak-energy pooling: score overlapping windows and aggregate top-3 bio-energy windows
+        win_len = int(5.0 * sr)
+        windows: List[np.ndarray] = [wave]
+        if len(wave) > int(5.5 * sr):
+            hop = int(2.5 * sr)
+            candidates: List[np.ndarray] = []
+            for start in range(0, max(1, len(wave) - win_len + 1), hop):
+                candidates.append(wave[start : start + win_len])
+            if len(wave) % hop != 0 and len(wave) >= win_len:
+                candidates.append(wave[-win_len:])
+            if candidates:
+                windows = candidates
+        elif len(wave) >= int(2.5 * sr):
+            sub_len = int(0.65 * len(wave))
+            windows = [wave, wave[:sub_len], wave[-sub_len:]]
+
+        win_results: List[Tuple[np.ndarray, Dict[str, float], float]] = []
+        for w_seg in windows:
+            w_emb, w_met = extract_acoustic_features(w_seg, sr)
+            w_energy = float(w_met.get("rms", 0.0)) * (0.4 + 0.6 * float(w_met.get("heuristic_bio_score", 0.0)))
+            win_results.append((w_emb, w_met, w_energy))
+
+        # Keep full-clip metrics as base, aggregate top-3 highest-energy windows
+        emb_full, metrics = win_results[0][0], win_results[0][1]
+        if len(win_results) > 1:
+            top_k = sorted(win_results, key=lambda x: x[2], reverse=True)[:3]
+            w_weights = np.array([max(1e-4, item[2] + 0.05) for item in top_k], dtype=np.float32)
+            w_weights /= float(np.sum(w_weights))
+            emb = np.sum([item[0] * wt for item, wt in zip(top_k, w_weights)], axis=0).astype(np.float32)
+            emb /= float(np.linalg.norm(emb)) + 1e-8
+            metrics = dict(metrics)
+            metrics["heuristic_bio_score"] = float(
+                np.clip(
+                    0.5 * metrics["heuristic_bio_score"]
+                    + 0.5 * max(float(item[1]["heuristic_bio_score"]) for item in top_k),
+                    0.0,
+                    1.0,
+                )
+            )
+        else:
+            emb = emb_full
+            top_k = win_results
 
         spec_path = None
         spec_url = None
