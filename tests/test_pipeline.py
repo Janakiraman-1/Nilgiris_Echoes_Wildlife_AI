@@ -293,6 +293,52 @@ class TestMission02Pipeline(unittest.TestCase):
         self.assertIn("view-ghost", r_home.text)
         self.assertIn("Ghost Population (Bonus)", r_home.text)
 
+    def test_08_footprint_track_recognition_and_heldout_leopard(self) -> None:
+        from src.footprint_model import FOOTPRINTS_DIR, FOOTPRINT_METRICS_PATH, FOOTPRINT_MODEL_PATH
+
+        self.assertTrue(FOOTPRINT_MODEL_PATH.exists(), "Run python -m src.footprint_model first.")
+        self.assertTrue(FOOTPRINT_METRICS_PATH.exists())
+        r_fm = self.client.get("/footprints/metrics")
+        self.assertEqual(r_fm.status_code, 200)
+        fm = r_fm.json()
+        self.assertIn("Panthera tigris", fm["known_classes"])
+        self.assertNotIn("Panthera pardus", fm["known_classes"])
+        self.assertGreaterEqual(fm["heldout_leopard_rejection_rate"], 0.80)
+
+        # Known track upload (Elephant or Tiger) with explicit footprint mode
+        ele_imgs = sorted((FOOTPRINTS_DIR / "train" / "Elephas_maximus").glob("*.jpeg"))
+        self.assertTrue(len(ele_imgs) > 0)
+        with open(ele_imgs[0], "rb") as f:
+            r_ele = self.client.post(
+                "/analyze",
+                data={"site_id": "MUD_01", "input_mode": "footprint", "persist": "false"},
+                files={"image_file": ("track_01.jpg", f, "image/jpeg")},
+            )
+        self.assertEqual(r_ele.status_code, 200)
+        je = r_ele.json()
+        self.assertEqual(je["input_mode"], "footprint")
+        self.assertEqual(je["route"], ROUTE_KNOWN)
+        self.assertIn("Track / Footprint", je["predicted_label"])
+
+        # Held-out Leopard track routes cleanly to Unknown Biological Pattern
+        leop_imgs = sorted((FOOTPRINTS_DIR / "test_nilgiri" / "Panthera_pardus").glob("*.jpeg"))
+        self.assertTrue(len(leop_imgs) > 0)
+        with open(leop_imgs[0], "rb") as f:
+            r_lp = self.client.post(
+                "/analyze",
+                data={"site_id": "MUK_03", "input_mode": "footprint", "persist": "false"},
+                files={"image_file": ("track_02.jpg", f, "image/jpeg")},
+            )
+        self.assertEqual(r_lp.status_code, 200)
+        jl = r_lp.json()
+        self.assertEqual(jl["input_mode"], "footprint")
+        self.assertEqual(jl["route"], ROUTE_UNKNOWN)
+        self.assertIn("Unidentified Track / Pugmark", jl["closest_known_summary"])
+
+        # Verify Input Mode selector exists in Detect Wildlife UI
+        r_home = self.client.get("/")
+        self.assertIn("inputModeSelect", r_home.text)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

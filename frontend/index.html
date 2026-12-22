@@ -1079,6 +1079,13 @@
               <div class="glass-card detect-form-card">
                 <h3 class="card-hdr-title" style="margin-bottom:12px;">📷 Upload Sighting Evidence</h3>
                 <form id="analyzeForm">
+                  <label class="field"><span>Input Mode</span>
+                    <select id="inputModeSelect" name="input_mode">
+                      <option value="auto">Auto-Detect (Wildlife or Track)</option>
+                      <option value="wildlife">Camera-Trap / Bioacoustic</option>
+                      <option value="footprint">Footprint / Track</option>
+                    </select>
+                  </label>
                   <label class="field"><span>Camera-Trap Image (JPG/PNG)</span><input type="file" id="imageInput" name="image_file" accept="image/*" /></label>
                   <label class="field"><span>Bioacoustic Audio (.WAV / .M4A)</span><input type="file" id="audioInput" name="audio_file" accept=".wav,.m4a,audio/*" /></label>
                   <div class="row-2">
@@ -1534,6 +1541,7 @@
       const fd = new FormData();
       fd.append("image_file", f);
       fd.append("site_id", "NAD_06");
+      fd.append("input_mode", "footprint");
       const res = await apiJson("/analyze", { method: "POST", body: fd });
       renderAnalysisResult(res);
       switchView("detect");
@@ -1557,7 +1565,9 @@
       document.getElementById("resObsMeta").textContent = `${res.observation_id} • ${m.site_name || m.site_id} (${m.elevation_m}m, ${m.habitat})${res.fog_mode ? " • FOG MODE" : ""}`;
 
       const predEl = document.getElementById("resPredLabel");
-      if (res.route === "Known Species" && res.common_name && res.scientific_name && res.common_name !== res.scientific_name) {
+      if (res.input_mode === "footprint") {
+        predEl.textContent = res.display_name || res.predicted_label || res.route;
+      } else if (res.route === "Known Species" && res.common_name && res.scientific_name && res.common_name !== res.scientific_name) {
         const taxPrefix = res.taxon_class ? `${esc(res.taxon_class)} &mdash; ` : "";
         predEl.innerHTML = `${taxPrefix}${esc(res.common_name)} <span style="font-weight:500;font-style:italic;color:var(--lime-2);font-size:0.82em;">(${esc(res.scientific_name)})</span>`;
       } else {

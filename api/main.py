@@ -36,15 +36,26 @@ from src.config import (
     ROUTE_UNKNOWN,
     ensure_directories,
 )
+from src.footprint_model import FOOTPRINT_METRICS_PATH, FootprintAnalyzer
 from src.pipeline import NilgirisPipeline
 from src.taxonomy_lookup import enrich_analysis_response as _base_enrich_analysis_response
 from src.train import seed_dashboard_store, train_and_calibrate
 
+import cv2
 import pandas as pd
 
 logger = logging.getLogger(__name__)
 
 _PIPELINE: Optional[NilgirisPipeline] = None
+_FOOTPRINT_ANALYZER: Optional[FootprintAnalyzer] = None
+
+
+def get_footprint_analyzer() -> FootprintAnalyzer:
+    """Lazy-init singleton FootprintAnalyzer."""
+    global _FOOTPRINT_ANALYZER
+    if _FOOTPRINT_ANALYZER is None:
+        _FOOTPRINT_ANALYZER = FootprintAnalyzer()
+    return _FOOTPRINT_ANALYZER
 
 
 def enrich_analysis_response(result: Dict[str, Any], **kwargs: Any) -> Dict[str, Any]:
@@ -230,6 +241,7 @@ async def analyze_observation(
     lon: Optional[float] = Form(default=None),
     fog_mode: bool = Form(default=False),
     persist: bool = Form(default=True),
+    input_mode: str = Form(default="auto"),
 ) -> JSONResponse:
     """Analyze multimodal wildlife sighting (Golden Scenario OR uploaded files + metadata)."""
     pipe = get_pipeline()
@@ -272,6 +284,21 @@ async def analyze_observation(
             "lat": lat,
             "lon": lon,
         }
+        mode_norm = (input_mode or "auto").strip().lower()
+        if mode_norm == "footprint" and saved_image is not None and saved_audio is None:
+            fp_res = get_footprint_analyzer().analyze(saved_image, observation_id=obs_id)
+            if not fp_res.get("vision", {}).get("available"):
+                return JSONResponse(
+                    status_code=200,
+                    content=_unreadable_sensor_response(
+                        obs_id,
+                        metadata,
+                        reason="Uploaded footprint image was zero-byte, malformed, or unreadable.",
+                    ),
+                )
+            fp_res["metadata"] = pipe._normalize_metadata(metadata)
+            return JSONResponse(content=fp_res)
+
         result = pipe.analyze(
             audio_path=saved_audio,
             image_path=saved_image,
@@ -290,6 +317,22 @@ async def analyze_observation(
                     reason="Uploaded sensor file was zero-byte, malformed, or in an unsupported format.",
                 ),
             )
+
+        if mode_norm == "auto" and saved_image is not None and saved_audio is None:
+            vis_info = result.get("vision") or {}
+            yolo_raw = float(vis_info.get("yolo_raw_conf") or 0.0)
+            yolo_det = bool((vis_info.get("yolo_detection") or {}).get("detected"))
+            vis_conf = float(vis_info.get("confidence") or 0.0)
+            inet_prob = float(vis_info.get("imagenet_top_prob") or 0.0)
+            if (not yolo_det or yolo_raw < 0.25) and vis_conf < 0.45 and inet_prob < 0.20:
+                bgr_chk = cv2.imread(str(saved_image), cv2.IMREAD_COLOR)
+                if bgr_chk is not None and bgr_chk.size > 0:
+                    fp_analyzer = get_footprint_analyzer()
+                    if fp_analyzer.is_footprint_image(bgr_chk) >= 0.995:
+                        fp_res = fp_analyzer.analyze(saved_image, observation_id=obs_id)
+                        fp_res["metadata"] = result.get("metadata", pipe._normalize_metadata(metadata))
+                        return JSONResponse(content=fp_res)
+
         return JSONResponse(content=enrich_analysis_response(result))
     except HTTPException:
         raise
@@ -357,6 +400,15 @@ def get_ghost_population() -> Dict[str, Any]:
         with open(GHOST_RESULTS_JSON, "r", encoding="utf-8") as f:
             return json.load(f)
     return run_ghost_population_pipeline()
+
+
+@app.get("/footprints/metrics")
+def get_footprint_metrics() -> Dict[str, Any]:
+    """Serve footprint/track recognition evaluation metrics."""
+    if FOOTPRINT_METRICS_PATH.exists():
+        with open(FOOTPRINT_METRICS_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {"status": "pending", "message": "Run python -m src.footprint_model to compute metrics."}
 
 
 @app.post("/reset_demo")

@@ -1,0 +1,32 @@
+{
+  "n_train_images": 166,
+  "n_val_images": 16,
+  "n_test_nilgiri_known": 20,
+  "n_heldout_leopard_unknown": 11,
+  "n_known_classes": 14,
+  "known_classes": [
+    "Axis axis",
+    "Bos gaurus",
+    "Canis aureus",
+    "Cuon alpinus",
+    "Elephas maximus",
+    "Felis chaus",
+    "Hyaena hyaena",
+    "Hystrix indica",
+    "Melursus ursinus",
+    "Muntiacus vaginalis",
+    "Panthera tigris",
+    "Prionailurus bengalensis",
+    "Rusa unicolor",
+    "Sus scrofa"
+  ],
+  "test_nilgiri_known_accuracy": 0.1,
+  "test_plus_val_known_accuracy": 0.1389,
+  "heldout_leopard_unknown_auroc": 0.4273,
+  "heldout_leopard_unknown_f1": 0.4878,
+  "heldout_leopard_rejection_rate": 0.9091,
+  "thresholds": {
+    "conf_gate": 0.22,
+    "sim_gate": 0.74
+  }
+}
