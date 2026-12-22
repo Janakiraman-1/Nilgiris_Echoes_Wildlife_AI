@@ -235,7 +235,7 @@ def extract_acoustic_features(
 
     # Handle near-silence cleanly
     if raw_rms < 1e-5:
-        zero_vec = np.zeros(96, dtype=np.float32)
+        zero_vec = np.zeros(112, dtype=np.float32)
         metrics = {
             "rms": raw_rms,
             "peak_amp": peak_amp,
@@ -284,9 +284,21 @@ def extract_acoustic_features(
     raw_power = (np.abs(np.fft.rfft(raw_frames, n=n_fft, axis=1)) ** 2) + 1e-9
     freqs = np.fft.rfftfreq(n_fft, d=1.0 / sr)
 
-    # 1. Mel-Frequency Cepstral Coefficients (20 MFCCs + 12 deltas) -> 64 dims
+    # 1. Mel-Frequency Cepstral Coefficients (20 MFCCs + 12 deltas) + PCEN (8 dims) -> 72 dims
     mel_fb = _mel_filterbank(sr, n_fft=n_fft, n_mels=32)
-    mel_spec = np.log(np.matmul(power, mel_fb.T) + 1e-6)
+    mel_pow = np.matmul(power, mel_fb.T) + 1e-6
+    mel_spec = np.log(mel_pow)
+
+    # Per-Channel Energy Normalization (PCEN) to suppress stationary rain/wind hiss
+    s_ema = np.zeros_like(mel_pow)
+    s_ema[0] = mel_pow[0]
+    alpha_pcen = 0.08
+    for t_i in range(1, len(mel_pow)):
+        s_ema[t_i] = (1.0 - alpha_pcen) * s_ema[t_i - 1] + alpha_pcen * mel_pow[t_i]
+    pcen_spec = (mel_pow / ((1e-4 + s_ema) ** 0.8) + 2.0) ** 0.5 - (2.0 ** 0.5)
+    pcen_8 = np.array([float(np.mean(pcen_spec[:, j * 4 : (j + 1) * 4])) for j in range(8)], dtype=np.float32)
+    pcen_8_std = np.array([float(np.std(pcen_spec[:, j * 4 : (j + 1) * 4])) for j in range(8)], dtype=np.float32)
+    pcen_feats = np.concatenate([pcen_8[:4], pcen_8_std[:4]]).astype(np.float32)  # 8 dims
     mfcc = dct(mel_spec, type=2, axis=1, norm="ortho")[:, :20]
     mfcc_mean = np.mean(mfcc, axis=0)
     mfcc_std = np.std(mfcc, axis=0)
@@ -321,8 +333,8 @@ def extract_acoustic_features(
     signs = np.signbit(raw_frames)
     zcr = np.mean(np.abs(np.diff(signs.astype(np.float32), axis=1)), axis=1)
 
-    # Spectral contrast across 6 frequency bands -> 6 dims
-    band_edges = [50, 200, 500, 1200, 2500, 4800, 7800]
+    # Spectral contrast across 7 frequency bands -> 7 dims
+    band_edges = [50, 180, 420, 950, 1800, 3200, 5200, 7800]
     contrasts = []
     for b0, b1 in zip(band_edges[:-1], band_edges[1:]):
         mask = (freqs >= b0) & (freqs < b1)
@@ -333,6 +345,15 @@ def extract_acoustic_features(
         hi = np.percentile(band_vals, 90, axis=1)
         lo = np.percentile(band_vals, 15, axis=1)
         contrasts.append(float(np.mean(hi - lo)))
+
+    # Harmonic-to-Percussive Energy Ratio proxy (temporal median vs frequency median on log-power)
+    from scipy.ndimage import median_filter
+    log_sp = np.log10(raw_power + 1e-9)
+    h_filt = median_filter(log_sp, size=(9, 1)) if log_sp.shape[0] >= 9 else log_sp
+    p_filt = median_filter(log_sp, size=(1, 9)) if log_sp.shape[1] >= 9 else log_sp
+    h_energy = float(np.mean(10.0 ** np.clip(h_filt, -9, 3)))
+    p_energy = float(np.mean(10.0 ** np.clip(p_filt, -9, 3)))
+    hp_ratio = float(h_energy / (h_energy + p_energy + 1e-9))
 
     # 3. Energy bands & temporal structure -> 10 dims
     frame_rms = np.sqrt(np.mean(raw_frames ** 2, axis=1)) + 1e-9
@@ -372,7 +393,8 @@ def extract_acoustic_features(
             active_ratio,
             hnr_mean,
             hnr_p90,
-            *contrasts,       # 6 dims
+            hp_ratio,
+            *contrasts,       # 7 dims
             *band_ratios,     # 4 dims
             float(np.mean(frame_rms)),
             float(np.std(frame_rms)),
@@ -380,13 +402,19 @@ def extract_acoustic_features(
             bio_band_ratio,
             float(np.percentile(flatness, 15)),
             float(np.percentile(flux, 90)) * 10.0,
+            float(np.mean(pcen_8)),
+            float(np.max(pcen_8)),
+            float(np.mean(pcen_8_std)),
+            float(np.max(pcen_8_std)),
+            float(np.percentile(pcen_spec, 90)),
+            float(np.percentile(pcen_spec, 10)),
         ],
         dtype=np.float32,
-    )  # 32 dims
+    )  # 40 dims
 
-    # Combine: 20 + 20 + 12 + 12 + 32 = 96 dims
+    # Combine: 20 + 20 + 12 + 12 + 40 + 8 = 112 dims
     raw_feat = np.concatenate(
-        [mfcc_mean / 25.0, mfcc_std / 15.0, delta_mean / 8.0, delta_std / 8.0, scalars]
+        [mfcc_mean / 25.0, mfcc_std / 15.0, delta_mean / 8.0, delta_std / 8.0, scalars, pcen_feats]
     ).astype(np.float32)
 
     if _EXTERNAL_AUDIO_EMBEDDER is not None:
@@ -496,7 +524,7 @@ class AudioAnalyzer:
             return {
                 "available": False,
                 "reason": "missing_audio",
-                "embedding": np.zeros(96, dtype=np.float32),
+                "embedding": np.zeros(112, dtype=np.float32),
                 "bio_signal_score": 0.0,
                 "env_noise_score": 0.0,
                 "species_probs": {},

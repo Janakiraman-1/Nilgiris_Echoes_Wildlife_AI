@@ -226,7 +226,7 @@ def route_observation(
 
     # Projection & similarity against known prototypes (dynamic vision dimension supports 2360-dim features)
     v_dim_raw = int(open_set_model.get("vision_raw_dim", len(vision_res.get("embedding", [])) or 2360))
-    a_emb_raw = np.asarray(audio_res.get("embedding", np.zeros(96, dtype=np.float32)), dtype=np.float32)
+    a_emb_raw = np.asarray(audio_res.get("embedding", np.zeros(112, dtype=np.float32)), dtype=np.float32)
     v_emb_raw = np.asarray(vision_res.get("embedding", np.zeros(v_dim_raw, dtype=np.float32)), dtype=np.float32)
 
     a_proj_bundle = open_set_model.get("audio_proj_bundle")
@@ -367,7 +367,7 @@ def route_observation(
     else:
         has_bio = (bio_score >= bio_gate) or (vis_animal >= 0.45 and not low_vis)
         if audio_avail and not vision_avail:
-            is_unknown = ((fused_conf < audio_conf_gate) and (audio_sim < audio_sim_gate)) or (fused_conf < 0.52) or (fused_entropy > 0.52)
+            is_unknown = (fused_conf < audio_conf_gate) or (audio_sim < audio_sim_gate) or (fused_entropy > 0.45)
         elif vision_avail and not audio_avail:
             is_unknown = (fused_conf < vision_conf_gate) or (vision_sim < vision_sim_gate) or (fused_entropy > 0.35)
         else:

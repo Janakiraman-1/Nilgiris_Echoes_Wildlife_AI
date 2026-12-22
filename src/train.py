@@ -244,8 +244,8 @@ def train_and_calibrate(force_extract: bool = False) -> Dict[str, Any]:
         + 0.15 * max(float(np.exp(-max(0.0, np.sqrt(max(0.0, (vec - c) @ audio_precision @ (vec - c))) - 0.8 * audio_maha_scale) / (audio_maha_scale * 2.5))) for c in audio_centroids.values())
         for vec in tr_a_proj
     ])
-    audio_conf_gate = round(float(np.clip(np.percentile(tr_a_confs, 10) - 0.14, 0.52, 0.78)), 4)
-    audio_sim_gate = round(float(np.clip(np.percentile(tr_a_sims, 10) - 0.08, 0.52, 0.78)), 4)
+    audio_conf_gate = round(float(np.clip(np.percentile(tr_a_confs, 10) - 0.04, 0.72, 0.88)), 4)
+    audio_sim_gate = round(float(np.clip(np.percentile(tr_a_sims, 10) - 0.03, 0.76, 0.90)), 4)
 
     # Calibrate open-set vision gates from train OOF/centroid floor + validation without unknown_pool leakage
     tr_v_probs = predict_probs_with_bundle(vision_head, v_embs[tr_img_mask])

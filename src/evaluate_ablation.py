@@ -112,7 +112,7 @@ def _eval_split_variant(
                 low_vis = False
 
             v_probs = {c: float(p) for c, p in zip(v_classes, v_probs_arr)}
-            audio_res = {"available": False, "reason": "missing_audio", "embedding": np.zeros(96, dtype=np.float32)}
+            audio_res = {"available": False, "reason": "missing_audio", "embedding": np.zeros(112, dtype=np.float32)}
             vision_res = {
                 "available": True,
                 "reason": "low_visibility" if low_vis else "ok",

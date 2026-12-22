@@ -394,7 +394,7 @@ def preprocess_and_cache(force: bool = True) -> Dict[str, Any]:
             prev_aug_vis.clear()
 
     n = len(df)
-    a_embs = np.zeros((n, 96), dtype=np.float32)
+    a_embs = np.zeros((n, 112), dtype=np.float32)
     v_embs = np.zeros((n, vision.emb_dim), dtype=np.float32)
     bio_heur = np.zeros(n, dtype=np.float32)
     vis_qual = np.zeros(n, dtype=np.float32)

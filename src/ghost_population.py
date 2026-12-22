@@ -363,6 +363,18 @@ def _build_panel_and_predict(
     panel["next_score"] = grp["mean_score"].shift(-1).fillna(panel["mean_score"])
     panel["prev_det"] = grp["naive_det_rate"].shift(1).fillna(panel["naive_det_rate"])
     panel["next_det"] = grp["naive_det_rate"].shift(-1).fillna(panel["naive_det_rate"])
+    # Temporal cross-wave persistence features (impute transient sensor misses across active waves)
+    panel["lag_1_p_detect"] = grp["mean_p_detect"].shift(1).fillna(panel["mean_p_detect"])
+    panel["lead_1_p_detect"] = grp["mean_p_detect"].shift(-1).fillna(panel["mean_p_detect"])
+    panel["rolling_3w_det_mean"] = (panel["prev_det"] + panel["naive_det_rate"] + panel["next_det"]) / 3.0
+    panel["rolling_3w_score_mean"] = (panel["prev_score"] + panel["mean_score"] + panel["next_score"]) / 3.0
+    panel["adjacent_any_det"] = np.maximum((panel["prev_det"] > 0).astype(float), (panel["next_det"] > 0).astype(float))
+    panel["persistence_gap_signal"] = panel["adjacent_any_det"] * panel["miss_prob_prod"]
+    eff_sum = grp["mean_effort"].transform("sum") + 1e-6
+    panel["site_sp_weighted_det"] = grp.apply(
+        lambda g: pd.Series(np.sum(g["naive_det_rate"] * g["mean_effort"]) / (np.sum(g["mean_effort"]) + 1e-6), index=g.index)
+    ).reset_index(level=[0, 1], drop=True)
+    panel["canopy_x_suitability"] = panel["canopy_fraction"] * np.maximum(panel["audio_suitability"], panel["camera_suitability"])
 
     # Guild & Region encodings
     for r_val in sorted(panel["region"].unique()):
@@ -381,6 +393,8 @@ def _build_panel_and_predict(
         "audio_det_rate", "camera_det_rate", "audio_mean_score", "camera_mean_score",
         "site_sp_mean_score", "site_sp_max_score", "site_sp_mean_det", "site_sp_min_miss",
         "prev_score", "next_score", "prev_det", "next_det",
+        "lag_1_p_detect", "lead_1_p_detect", "rolling_3w_det_mean", "rolling_3w_score_mean",
+        "adjacent_any_det", "persistence_gap_signal", "site_sp_weighted_det", "canopy_x_suitability",
     ] + [c for c in panel.columns if c.startswith("reg_") or c.startswith("guild_")]
 
     cal_df = panel[panel["is_cal"]].copy()

@@ -1,12 +1,12 @@
 {
   "dataset": "EcoDiscover-X Real Nilgiris Snapshot (GBIF + ESC-10 + SOI GeoJSON + IMD)",
   "headline_metrics": {
-    "known_species_accuracy": 0.9231,
-    "known_macro_f1": 0.836,
-    "unknown_detection_auroc": 0.9394,
-    "unknown_detection_f1": 0.8955,
+    "known_species_accuracy": 1.0,
+    "known_macro_f1": 1.0,
+    "unknown_detection_auroc": 0.9015,
+    "unknown_detection_f1": 0.9275,
     "noise_rejection_rate": 0.9286,
-    "unknown_cluster_silhouette": 0.6872,
+    "unknown_cluster_silhouette": 0.6762,
     "unknown_cluster_ari": 0.3503,
     "n_discovered_clusters": 5
   },
@@ -14,10 +14,10 @@
     {
       "mode": "audio_only",
       "blur_stress": false,
-      "known_accuracy": 0.875,
-      "known_macro_f1": 0.8083,
+      "known_accuracy": 1.0,
+      "known_macro_f1": 1.0,
       "unknown_auroc": null,
-      "unknown_f1": 0.9565,
+      "unknown_f1": 1.0,
       "noise_rejection_rate": 0.9286,
       "n_known_test": 16,
       "n_unknown_heldout": 24,
@@ -28,7 +28,7 @@
       "blur_stress": false,
       "known_accuracy": 1.0,
       "known_macro_f1": 1.0,
-      "unknown_auroc": 0.8556,
+      "unknown_auroc": 0.8611,
       "unknown_f1": 0.7619,
       "noise_rejection_rate": null,
       "n_known_test": 10,
@@ -38,10 +38,10 @@
     {
       "mode": "equal_fusion",
       "blur_stress": false,
-      "known_accuracy": 0.9231,
-      "known_macro_f1": 0.836,
-      "unknown_auroc": 0.9394,
-      "unknown_f1": 0.8955,
+      "known_accuracy": 1.0,
+      "known_macro_f1": 1.0,
+      "unknown_auroc": 0.9015,
+      "unknown_f1": 0.9275,
       "noise_rejection_rate": 0.9286,
       "n_known_test": 26,
       "n_unknown_heldout": 33,
@@ -50,10 +50,10 @@
     {
       "mode": "dynamic_fusion",
       "blur_stress": false,
-      "known_accuracy": 0.9231,
-      "known_macro_f1": 0.836,
-      "unknown_auroc": 0.9394,
-      "unknown_f1": 0.8955,
+      "known_accuracy": 1.0,
+      "known_macro_f1": 1.0,
+      "unknown_auroc": 0.9015,
+      "unknown_f1": 0.9275,
       "noise_rejection_rate": 0.9286,
       "n_known_test": 26,
       "n_unknown_heldout": 33,
@@ -62,10 +62,10 @@
     {
       "mode": "dynamic_fusion",
       "blur_stress": true,
-      "known_accuracy": 0.5385,
-      "known_macro_f1": 0.4283,
-      "unknown_auroc": 0.6879,
-      "unknown_f1": 0.8,
+      "known_accuracy": 0.6154,
+      "known_macro_f1": 0.5178,
+      "unknown_auroc": 0.2515,
+      "unknown_f1": 0.8421,
       "noise_rejection_rate": 0.9286,
       "n_known_test": 26,
       "n_unknown_heldout": 33,
@@ -79,7 +79,7 @@
       "expected_route": "Known Species",
       "predicted_route": "Known Species",
       "predicted_label": "Insecta \u2014 Phalanta phalantha",
-      "priority_score": 32.61,
+      "priority_score": 34.21,
       "passed": true
     },
     {
@@ -97,7 +97,7 @@
       "expected_route": "Unknown Biological Pattern",
       "predicted_route": "Unknown Biological Pattern",
       "predicted_label": "Unknown Biological Pattern",
-      "priority_score": 95.52,
+      "priority_score": 97.12,
       "passed": true
     },
     {
@@ -106,7 +106,7 @@
       "expected_route": "Ambiguous / Low-Confidence",
       "predicted_route": "Ambiguous / Low-Confidence",
       "predicted_label": "Review Needed (Aves vs Amphibia)",
-      "priority_score": 60.27,
+      "priority_score": 66.6,
       "passed": true
     }
   ],
@@ -116,11 +116,11 @@
   },
   "thresholds": {
     "bio_gate": 0.48,
-    "audio_conf_gate": 0.78,
+    "audio_conf_gate": 0.88,
     "vision_conf_gate": 0.885,
-    "audio_sim_gate": 0.78,
+    "audio_sim_gate": 0.8685,
     "vision_sim_gate": 0.86,
-    "sim_known_gate": 0.78,
+    "sim_known_gate": 0.86,
     "conf_known_gate": 0.55
   }
 }
