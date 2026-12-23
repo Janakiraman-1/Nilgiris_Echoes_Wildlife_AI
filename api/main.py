@@ -5,6 +5,7 @@ and serves frontend/ directly at / on port 8000 (CORS enabled, single-server dem
 """
 
 from __future__ import annotations
+from src.semantic_discovery import predict_zero_shot_candidate
 
 import json
 import logging
@@ -86,6 +87,24 @@ def enrich_analysis_response(result: Dict[str, Any], **kwargs: Any) -> Dict[str,
                     f"Closest Nilgiri Guild: {guild} • "
                     f"Zero-Shot Semantic Candidate: {sem_label} ({round(sem_prob * 100.0):.0f}%)"
                 )
+    if res.get("route") != "Known Species":
+        try:
+            v_emb = None
+            if isinstance(res.get("vision"), dict) and res["vision"].get("available"):
+                orig_url = res["vision"].get("original_url", "")
+                if orig_url:
+                    img_p = Path("outputs") / Path(orig_url).name
+                    if img_p.exists() and "vision_extractor" in globals():
+                        v_emb = vision_extractor.extract(str(img_p))
+            zs_name, zs_sim = predict_zero_shot_candidate(v_vec=v_emb)
+            if zs_name and zs_sim > 0.35:
+                res["zero_shot_candidate"] = zs_name
+                res["zero_shot_similarity"] = round(zs_sim, 4)
+                cur_sum = res.get("closest_known_summary", "")
+                zs_tag = f"Zero-Shot Trait Prediction: {zs_name} ({zs_sim*100:.1f}% biological trait match)"
+                res["closest_known_summary"] = f"{zs_tag} | {cur_sum}" if cur_sum else zs_tag
+        except Exception:
+            pass
     return res
 
 
