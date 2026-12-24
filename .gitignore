@@ -1,4 +1,18 @@
 ﻿venv/
+.venv/
 __pycache__/
 *.pyc
-.env
+*.bak
+*.pt
+*.npz
+dataset/
+footprints/
+nilgiris_dataset/
+bonus_dataset/
+old_versions/
+runs/
+Claude outputs/
+outputs/*.db
+outputs/gradcam_*.png
+outputs/spec_*.png
+outputs/live_*

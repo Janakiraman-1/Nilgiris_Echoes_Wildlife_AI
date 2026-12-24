@@ -199,12 +199,12 @@ class TestMission02Pipeline(unittest.TestCase):
         # 3. Live uploads using anonymized filenames (zero filename rules; verifies pure 2360-dim semantic learning)
         # Tests unseen 20% test images for Elephant, Gaur, Sambar_Deer, Tiger, Wild_Boar, plus Peacock
         test_cases = [
-            (BASE_DIR / "dataset" / "Elephant" / "elephant_02.jpg", "anon_sample_0.jpg", "Mammalia", "Asian Elephant", "Elephas maximus"),
-            (BASE_DIR / "dataset" / "Tiger" / "tiger_02.jpg", "anon_sample_1.jpg", "Mammalia", "Bengal Tiger", "Panthera tigris"),
-            (BASE_DIR / "dataset" / "Gaur" / "gaur_02.jpg", "anon_sample_2.jpg", "Mammalia", "Indian Gaur", "Bos gaurus"),
-            (BASE_DIR / "dataset" / "Peacock" / "peacock_01.jpg", "anon_sample_3.jpg", "Aves", "Indian Peafowl", "Pavo cristatus"),
-            (BASE_DIR / "dataset" / "Sambar_Deer" / "sambar_deer_04.jpg", "anon_sample_4.jpg", "Mammalia", "Sambar Deer", "Rusa unicolor"),
-            (BASE_DIR / "dataset" / "Wild_Boar" / "wild_boar_02.jpg", "anon_sample_5.jpg", "Mammalia", "Indian Wild Boar", "Sus scrofa"),
+            (BASE_DIR / "dataset" / "image" / "Elephant" / "elephant_02.jpg", "anon_sample_0.jpg", "Mammalia", "Asian Elephant", "Elephas maximus"),
+            (BASE_DIR / "dataset" / "image" / "Tiger" / "tiger_02.jpg", "anon_sample_1.jpg", "Mammalia", "Bengal Tiger", "Panthera tigris"),
+            (BASE_DIR / "dataset" / "image" / "Gaur" / "gaur_02.jpg", "anon_sample_2.jpg", "Mammalia", "Indian Gaur", "Bos gaurus"),
+            (BASE_DIR / "dataset" / "image" / "Peacock" / "peacock_01.jpg", "anon_sample_3.jpg", "Aves", "Indian Peafowl", "Pavo cristatus"),
+            (BASE_DIR / "dataset" / "image" / "Sambar_Deer" / "sambar_deer_04.jpg", "anon_sample_4.jpg", "Mammalia", "Sambar Deer", "Rusa unicolor"),
+            (BASE_DIR / "dataset" / "image" / "Wild_Boar" / "wild_boar_02.jpg", "anon_sample_5.jpg", "Mammalia", "Indian Wild Boar", "Sus scrofa"),
         ]
         for img_path, up_name, exp_taxon, exp_common, exp_sci in test_cases:
             with open(img_path, "rb") as f:
@@ -224,8 +224,8 @@ class TestMission02Pipeline(unittest.TestCase):
             self.assertGreaterEqual(data["confidence_pct"], 85.0)
 
         # Verify paired Peacock photo + Aves audio preserves Indian Peafowl (never collapses to Jungle Babbler)
-        peacock_img = BASE_DIR / "dataset" / "Peacock" / "peacock_01.jpg"
-        peacock_wav = BASE_DIR / "dataset" / "Peacock" / "peacock_01.wav"
+        peacock_img = BASE_DIR / "dataset" / "image" / "Peacock" / "peacock_01.jpg"
+        peacock_wav = BASE_DIR / "dataset" / "audio" / "Peacock" / "peacock_01.wav"
         with open(peacock_img, "rb") as fi, open(peacock_wav, "rb") as fa:
             rp_multi = self.client.post(
                 "/analyze",
@@ -241,8 +241,8 @@ class TestMission02Pipeline(unittest.TestCase):
 
         # 4. Held-out unseen species (Leopard, Spotted_Deer, Macaca radiata) stay Unknown Biological Pattern
         heldout_cases = [
-            BASE_DIR / "dataset" / "Leopard" / "leopard_01.jpg",
-            BASE_DIR / "dataset" / "Spotted_Deer" / "spotted_deer_01.jpg",
+            BASE_DIR / "dataset" / "image" / "Leopard" / "leopard_01.jpg",
+            BASE_DIR / "dataset" / "image" / "Spotted_Deer" / "spotted_deer_01.jpg",
             REAL_DATASET_DIR / "data" / "raw" / "images" / "GBIF-5063661368-0.jpeg",
         ]
         for i, h_img in enumerate(heldout_cases):

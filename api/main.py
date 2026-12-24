@@ -37,7 +37,9 @@ from src.config import (
     ROUTE_UNKNOWN,
     ensure_directories,
 )
+import os
 from src.footprint_model import FOOTPRINT_METRICS_PATH, FootprintAnalyzer
+from src.footprint_model_combined import FootprintModel
 from src.pipeline import NilgirisPipeline
 from src.taxonomy_lookup import enrich_analysis_response as _base_enrich_analysis_response
 from src.train import seed_dashboard_store, train_and_calibrate
@@ -55,7 +57,7 @@ def get_footprint_analyzer() -> FootprintAnalyzer:
     """Lazy-init singleton FootprintAnalyzer."""
     global _FOOTPRINT_ANALYZER
     if _FOOTPRINT_ANALYZER is None:
-        _FOOTPRINT_ANALYZER = FootprintAnalyzer()
+        _FOOTPRINT_ANALYZER = FootprintModel()
     return _FOOTPRINT_ANALYZER
 
 
@@ -90,21 +92,27 @@ def enrich_analysis_response(result: Dict[str, Any], **kwargs: Any) -> Dict[str,
     if res.get("route") != "Known Species":
         try:
             v_emb = None
+            a_emb = None
             if isinstance(res.get("vision"), dict) and res["vision"].get("available"):
                 orig_url = res["vision"].get("original_url", "")
                 if orig_url:
                     img_p = Path("outputs") / Path(orig_url).name
-                    if img_p.exists() and "vision_extractor" in globals():
-                        v_emb = vision_extractor.extract(str(img_p))
-            zs_name, zs_sim = predict_zero_shot_candidate(v_vec=v_emb)
-            if zs_name and zs_sim > 0.35:
+                    if img_p.exists() and hasattr(analyzer, "vision_extractor"):
+                        v_emb, _ = analyzer.vision_extractor.extract(str(img_p))
+            if isinstance(res.get("audio"), dict) and res["audio"].get("available"):
+                aud_url = res["audio"].get("audio_url", "") or res["audio"].get("original_url", "")
+                if aud_url:
+                    aud_p = Path("outputs") / Path(aud_url).name
+                    if aud_p.exists() and hasattr(analyzer, "audio_extractor"):
+                        a_emb, _ = analyzer.audio_extractor.extract(str(aud_p))
+            zs_name, zs_sim = predict_zero_shot_candidate(v_vec=v_emb, a_vec=a_emb)
+            if zs_name and zs_sim > 0.25:
                 res["zero_shot_candidate"] = zs_name
                 res["zero_shot_similarity"] = round(zs_sim, 4)
-                cur_sum = res.get("closest_known_summary", "")
-                zs_tag = f"Zero-Shot Trait Prediction: {zs_name} ({zs_sim*100:.1f}% biological trait match)"
-                res["closest_known_summary"] = f"{zs_tag} | {cur_sum}" if cur_sum else zs_tag
-        except Exception:
-            pass
+                res["closest_known_candidate"] = zs_name
+                res["closest_known_summary"] = f"Zero-Shot Trait Prediction: {zs_name} ({zs_sim*100:.1f}% trait match)"
+        except Exception as e:
+            res["zero_shot_error"] = str(e)
     return res
 
 
@@ -304,6 +312,10 @@ async def analyze_observation(
             "lon": lon,
         }
         mode_norm = (input_mode or "auto").strip().lower()
+        if mode_norm == "auto" and saved_image is not None and saved_audio is None:
+            if get_footprint_analyzer().looks_like_footprint_photo(cv2.imread(str(saved_image), cv2.IMREAD_COLOR)):
+                mode_norm = "footprint"
+
         if mode_norm == "footprint" and saved_image is not None and saved_audio is None:
             fp_res = get_footprint_analyzer().analyze(saved_image, observation_id=obs_id)
             if not fp_res.get("vision", {}).get("available"):
@@ -425,6 +437,12 @@ def get_ghost_population() -> Dict[str, Any]:
 @app.get("/footprints/metrics")
 def get_footprint_metrics() -> Dict[str, Any]:
     """Serve footprint/track recognition evaluation metrics."""
+    v2_metrics = Path("models/footprint_model_metrics.json")
+    if os.getenv("FOOTPRINT_MODEL_VERSION", "v2").lower() != "v1" and v2_metrics.exists():
+        merged = json.loads(FOOTPRINT_METRICS_PATH.read_text(encoding="utf-8")) if FOOTPRINT_METRICS_PATH.exists() else {}
+        merged.update(json.loads(v2_metrics.read_text(encoding="utf-8")))
+        merged["active_footprint_version"] = "footprint_model"
+        return JSONResponse(content=merged)
     if FOOTPRINT_METRICS_PATH.exists():
         with open(FOOTPRINT_METRICS_PATH, "r", encoding="utf-8") as f:
             return json.load(f)

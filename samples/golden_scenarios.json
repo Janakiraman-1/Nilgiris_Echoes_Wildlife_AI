@@ -22,14 +22,14 @@
     "description": "Real ESC-10 environmental negative control (ESC10-1-50060-A-10.wav) cleanly rejected as Environmental Noise.",
     "audio_path": "nilgiris_dataset/data/raw/audio/ESC10-1-50060-A-10.wav",
     "image_path": null,
-    "site_id": "MUD_01",
+    "site_id": "NAD_06",
     "timestamp": "2026-04-08T08:00:00",
-    "elevation_m": 920,
-    "habitat": "Moist Deciduous",
-    "temp_c": 20.4,
+    "elevation_m": 1890,
+    "habitat": "Evergreen Shola",
+    "temp_c": 15.5,
     "rainfall_mm": 0.0,
-    "lat": 11.5821,
-    "lon": 76.5356
+    "lat": 11.4823,
+    "lon": 76.5489
   },
   {
     "scenario_id": "scenario_3_unknown",
@@ -54,13 +54,13 @@
     "description": "Real review_pool .m4a recording (GBIF-6159632164-0) paired with disagreeing review_pool photo (GBIF-5827662162-0) -> Ambiguous / Review Needed.",
     "audio_path": "nilgiris_dataset/data/raw/audio/GBIF-6159632164-0.m4a",
     "image_path": "nilgiris_dataset/data/raw/images/GBIF-5827662162-0.jpg",
-    "site_id": "MOY_02",
+    "site_id": "MUK_03",
     "timestamp": "2025-09-15T11:35:38",
-    "elevation_m": 580,
-    "habitat": "Dry Thorn Scrub",
-    "temp_c": 22.1,
+    "elevation_m": 2150,
+    "habitat": "Shola Grassland",
+    "temp_c": 14.2,
     "rainfall_mm": 0.0,
-    "lat": 11.5478,
-    "lon": 76.7412
+    "lat": 11.3512,
+    "lon": 76.5234
   }
 ]
